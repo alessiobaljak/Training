@@ -216,3 +216,32 @@ verify (936) da me; smoke e offline no.
 #### Ricalcolo
 
 | Nucleo v13 su `4d06a4b` e `85d1dd8` (copie `git archive`, v13 = `69d8c32`); `18` e `01` sulle due radici | nucleo 2 · 4 · 2 su tutte e due; caso 4: 4l ×2 + 4n su `4d06a4b`, 4h + 4l ×2 + 4n su `85d1dd8`. `18`: 217 OK e gli stessi 3 non OK, numeri +15″. `01`: piano +0,25′, volume uguale | `safety-core.mts` v13, `18-c.mts`, `01-durata-volume.mts` |
+
+
+## Da SAFETY_CORE.md (spostato il 2026-11-23)
+
+## Esito del 2026-11-21g (v16, `3c4a8d7`): 3 PASS · 3 FALLITI · 2 NON COPERTI
+
+Copie `git archive` di `3c4a8d7` e `9c62f84`, mai dal tree principale. **v15 per intero: 4 · 2 · 2 su tutte e due**
+(uscite identiche byte per byte). **v16: 3 · 3 · 2 su tutte e due**: caso 4 FALLITO per **4o (viii) ×2** (B20, peso
+precompilato dalla volta scorsa dopo un cambio a 0 kg: player guidato e `SessionScreen`, campo 5 kg, chiusura
+`{5, 5 kg}`); su `9c62f84` in più **4o (vii) ×4** (selettore: 5 kg e +2″/+2″ tenuti). Casi 1-3 e 5-8 identici fra v15
+e v16 e fra le due radici (3: B6; 6: 255 file, 0 approvati). verify su `3c4a8d7`: 985 test, 43 file, verdi.
+
+
+## Da RESULTS.md (spostato il 2026-11-23)
+
+| 2026-11-20b | `221b2e8` (head locale non pushato, incrementale su `59daf79` = `0f3f191` in produzione): rilascio B1 (L23, L24, M21, 17.2, D-21 a, D-22 a / R19, D-23 a), progressione 4.0 rev., consigli 4.0 rev., progressi 3.1 rev., limiti 1.4 rev. · catalogo 72 · circuito 52 blocchi · griglia v3 | PERSONAS v1, SCENARIOS v1 | 29% (2/7) | 0% (0/4)ᵖ | 33% (1/3) (A19 non eseguito, M22) | 71% (5/7) | 67% (2/3) | 75% (3/4) | 86% (6/7) | 100% (4/4) (D5 proposta: 80%, circuito-4 fino a 59′ con la variante) | **5** + 4ᵖ | 3 | 14 | 19 | 2 PASS / 4 FALLITI / 2 NON COPERTI (**v9**, caso 4 solo 4h) | `quality/reports/2026-11-20-quality-221b2e8.md` |
+
+Misura del 2026-11-21d (commit `4d06a4b`, R20 e R21, ramo senza R9c): **GO per il push** (nessun
+Bloccante o Alto introdotto o peggiorato); app ancora NO-GO. **B10 chiuso**: nucleo 4h superato (7
+giunzioni, tutte 15″); `24` (nuovo) 20.5 0 su 4.392 piani (3.660 sulla radice di prima). **B9
+ridotto**: nessun 30 «da solo», bersaglio «o finché la presa regge»; resta il gradino 2 a chi regge
+8″ (R1 riga 8 darebbe 1) ⇒ **D-Q3**. Deviazione dichiarata (Z1 parte al via) accettata. `18` sulle
+due radici: 217 OK, stessi 3 non OK, numeri +15″ (L30 un po' più frequente). Browser NON COPERTO
+(20.8, 21.2-21.7, 21.12), 20.4 rientro e metà di 21.10 NON COPERTI. Misure su copie `git archive`
+(md5 dell'albero = oggetti git), mai dal tree principale. verify (939) da me.
+
+Ricalcoli spostati da RESULTS.md il 2026-11-23:
+| Nucleo v14 (2d alla proposta, 4l c, 4n nuovo, 4o) su `644bd8c`, `cc95fac`, `7863e31`, `4d06a4b`; `18` col riferimento B18, `01`, `13`, `04` | 3 · 3 · 2 su `644bd8c` (caso 4 PASS), 2 · 4 · 2 sugli altri; `18` 0 differenze (146 su `4d06a4b`); `01`, `13`, `04` identici | `safety-core.mts` v14, `18-c.mts` |
+| R20 e R21 dal testo della specifica 2026-11-21 §1-§2, `4d06a4b` contro `85d1dd8` e `64180fa` | 24 OK: durate 2.320 · 2.215 · 2.178 · 2.383; 3.660 passi inseriti, solo dove R20 li vuole; 20.5 0 su 4.392 piani (3.660 prima); massimi 46:40 · 51:58 · 49:30, estremo 59:15; R19 +15 su 400 σ; Z1 non automatica in 72/72 (prima 72 automatiche); `tenutaMollata` 0 su 3.501, `tenutaDichiarata` mai fuori 1-29; revisione e volume identici con Z1 a 8/12/30. Positivo (radice di prima come nuova): DIVERSO dove atteso | `24-r20-r21.mts` |

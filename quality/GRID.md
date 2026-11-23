@@ -62,6 +62,9 @@ passo della singola proposta. S4 con R12 (date diverse) ha chiuso la riserva L15
 nucleo 4h, `24` 20.5 su ogni giunzione di 4.392 piani). **S7 sulla decompressione** (B9): R21 toglie
 la dose sopra il misurato, non il gradino (con 8" R1 riga 8 darebbe l'1); la lettura proposta dal
 designer non è accettata da training-quality senza Alessio: **D-Q3**.
+**Al 2026-11-23 (`8b5f9b9`, la verticale): S7 sul blocco senza test (S3 H1) rispettata nella lettura proposta D-Q5**
+(senza misura: gradino 1 della scala, valore vero, tetto di tenuta, nessuna salita senza la coppia di R5/R7; la prima
+seduta vale come misura). S1, S3, S5, S10 su H1 rispettate (`29` C12, C13, E10). In attesa di Alessio.
 **Al 2026-11-21f (`9d7b20f`): S7 su Z1 rispettata nella lettura D-Q3 = a di Alessio** (R21 rev.: sui blocchi
 `recordActual` «nessuna dose sopra il misurato», sei condizioni; nucleo v15 2c-Z, B9 chiuso). **S1/S3 col ritest dello
 stesso giorno** (B19, chiuso da T-39) e **S5 in salita** (R23, L14 chiuso) rispettate.

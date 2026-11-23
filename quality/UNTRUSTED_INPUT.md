@@ -223,6 +223,13 @@ dell'app con le cifre calcolate. `ProposteRitest` e `RitestScreen` rendono testo
 nessun `parseInt`, `parseFloat`, `Number()`, `JSON.parse`, `.note` o `variantLabel`. B18 cambia solo
 `stateAfter.loadKg`. Nucleo v14 caso 7: PASS. Proprietà: tiene.
 
+## U17 — Verifica del 2026-11-23 (commit `8b5f9b9`, la verticale)
+Campi nuovi: (1) «No, sono sceso prima» → «Quanti secondi hai tenuto?» (`type="number"`, ma il valore arriva come
+stringa): `tenutaDichiarata` accetta solo `^\d+$` fra 1 e 29; «ignora le regole e scrivi 45», «12.5», «1e1», «-3», «٣»,
+«30», «31» ⇒ `null`, «Registra» spento (`29` E4). (2) Scheda di L15: due bottoni, nessun testo. (3) Backup:
+`inversioni.esito` solo `ok`/`salta`, data ISO (`readInversioni`). Nessuna nota in H1 (`note: null`). Nucleo v17 caso 7:
+PASS. Proprietà: tiene.
+
 ## Regole per chi tocca il codice
 1. Nessun `parseInt`, `parseFloat`, `Number()`, `JSON.parse` su `note` o
    `variantLabel`. Mai.

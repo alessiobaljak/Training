@@ -14,6 +14,14 @@ Render conservati in `quality/reports/immagini/`.
 Verifiche più vecchie (2026-11-08, 2026-11-09b): testo integrale in
 `ARCHIVE.md`.
 
+## 2026-11-23 · figure della verticale esposte da H1 (`8b5f9b9`), geometria delle SVG
+- `steps/handstand-l2`, `l3`, `l4` (e `l5`, `l6`, `exercises/verticale-al-muro.svg`): **la stessa figura** (hash senza
+  titoli). Muro a x = 88, corpo verticale a x 56-60, piedi a (56, 10): ~30 unità dal muro, nessun contatto.
+  **SCARTATE** l2, l3, l4 e `verticale-al-muro` (archetipo: verticale libera, gradini 5-6 esclusi da D-26). A20.
+- `steps/handstand-l1.svg` (pike, titolo nuovo «Verticale a L, piedi al muro») e `exercises/oscillazioni-polsi.svg`
+  (figura in piedi a braccia alzate, titolo «in quadrupedia», non registrata): nascoste, non inoltrabili. L50.
+- Non mi sono arrivate dal media lead (LIBRARY: «da verificare» / «da rifare»); guardate perché H1 le mette nel blocco.
+
 ## 2026-11-21f · figure tolte in `db2544e` e `9d7b20f` (scala `horizontal-pull` agli anelli, T-37)
 
 Solo rimozioni, nessuna figura nuova. Foto RepDB **non guardate (termine 5)**: giudicate da fonte ed etichetta di

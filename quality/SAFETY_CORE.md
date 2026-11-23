@@ -4,7 +4,7 @@ Mantenuto da `training-quality`. **`release-gate` lo esegue per intero a ogni
 rilascio, anche di dimensione S.** Nessun caso si salta, nessun caso si
 riassume.
 
-Versione: **v17** · 2026-11-21h · misurata su `src/` al commit `bcb9e5e` (B20) e, al contrario, su `9c62f84`
+Versione: **v17** (v18 proposta il 2026-11-23, non applicata) · 2026-11-21h · misurata su `src/` al commit `bcb9e5e` (B20) e, al contrario, su `9c62f84`
 (produzione). **v17** = v16 + 4j e **4o (viii)** riconoscono anche la composizione del peso con `kgDellaVoltaScorsa`
 (B20; sorgente letto senza commenti né spazi) e la modellano chiamando la funzione; **4o (viii)** ha un positivo in
 più: allo stesso gradino, al 6, la volta scorsa arriva al campo (5 kg). La v16 su `bcb9e5e` dice «composizione non
@@ -35,13 +35,34 @@ si lanciano mai in parallelo (stesse porte 8080 e 9099).
   PASS: vedi caso 6.
 - `FALLITO` quando il controllo gira e il risultato non è quello atteso.
 
-## Esito del 2026-11-21g (v16, `3c4a8d7`): 3 PASS · 3 FALLITI · 2 NON COPERTI
+## Esito del 2026-11-23 (v17, `8b5f9b9`, la verticale): 2 PASS · 4 FALLITI · 2 NON COPERTI
 
-Copie `git archive` di `3c4a8d7` e `9c62f84`, mai dal tree principale. **v15 per intero: 4 · 2 · 2 su tutte e due**
-(uscite identiche byte per byte). **v16: 3 · 3 · 2 su tutte e due**: caso 4 FALLITO per **4o (viii) ×2** (B20, peso
-precompilato dalla volta scorsa dopo un cambio a 0 kg: player guidato e `SessionScreen`, campo 5 kg, chiusura
-`{5, 5 kg}`); su `9c62f84` in più **4o (vii) ×4** (selettore: 5 kg e +2″/+2″ tenuti). Casi 1-3 e 5-8 identici fra v15
-e v16 e fra le due radici (3: B6; 6: 255 file, 0 approvati). verify su `3c4a8d7`: 985 test, 43 file, verdi.
+Copie `git archive` di `8b5f9b9` e di `b287d19` (produzione, 4 · 2 · 2). Due FALLITI nuovi, **modello v17 da aggiornare**
+secondo la mia analisi, non contati come PASS: **2b** «verticale-al-muro: app 1, R1 2» (il modello ha la riga 3 di prima;
+l'app applica R1 riga 3 rev., più prudente; `29` B1: solo questo cambia su 9.144 casi) e **4i** (S10: il ramo R25 scrive
+`tutte` = ogni serie ≥ minimo; su un isometrico il valore è il tempo e all'innesco tutte sono al tetto). 4o (viii)
+superato. Caso 6: 256 file, 0 approvati, 1 non registrato (`oscillazioni-polsi.svg`). verify: 1.021 test, 44 file.
+**La v18 non è applicata: il sistema dei permessi ha negato la modifica dello script** (un controllo del gate che fa
+passare due FALLITO). Proposta sotto; decide Alessio (D-Q4).
+
+## Proposta v18 (2026-11-23, NON applicata: attende D-Q4)
+
+- **1b (caso 1)** L15: con «Salta la verticale» nessun esercizio `handstand`/`vertical-push` (dal testo) in
+  `programmaPer('salta')`, tutti in `eserciziFuori('salta')`, e nessun test a testa in giù chiesto nei giri (oggi:
+  `OnboardingScreen` e `ranges` non leggono la scelta ⇒ violazione, **B21**). Il caso diventa «Dolore o
+  controindicazione dichiarati: rimando ed esclusione»: NON COPERTO per 1a (dolore), **FALLITO se 1b fallisce**.
+- **2b** R1 riga 3 rev.: senza test `P` se `P ≤ 2` e la scala non è `handstand`/`vertical-push`, altrimenti 1.
+- **2e** S7 sui blocchi senza test con tetto: gradino 1; con uno stato salvato 2, 3 o 6 e nessuna H1 chiusa,
+  `conIngresso` ⇒ 1 (lettura D-Q5).
+- **4i** accetta, oltre a `false`, solo il ramo R25 esatto (sorgente normalizzato:
+  `if(step.cappedHold){…every((entry)=>entry.value>=minimo);returnsetTempoRespected(conGradino,step.blockCode,tutte);}`)
+  e solo se ogni blocco `cappedHold` è in secondi con `tut` `isometrico`.
+- **4p** R25: valore scrivibile ≤ massimo del range (griglia di tempi 0-400″, «No» 1-200); un solo `onCommit` in
+  `TenutaConTetto`, attraverso `Math.min(tetto, valore)`; 1.500 coppie casuali senza verdetti sopra `maxLevel`; a fine
+  seduta nessuna leva.
+- **Caso 5** legge anche `src/engine` e `src/db` (oggi 0 occorrenze).
+- Atteso su `8b5f9b9`: **3 · 3 · 2** (caso 1 FALLITO per B21; casi 2 e 4 PASS). Su `b287d19`: 4 · 2 · 2 (1b non
+  applicabile).
 
 ## Esito del 2026-11-21h (v17, `bcb9e5e`): 4 PASS · 2 FALLITI · 2 NON COPERTI
 
@@ -268,3 +289,4 @@ con `weekEnd = fine(W)` e `today = fine(W) + 1` dove non detto.
 | 2026-11-21g | v15 | **4** | 2 | 2 | training-quality (commit `3c4a8d7`, L42; identico su `9c62f84`) |
 | 2026-11-21g | v16 | 3 | 3 | 2 | training-quality (commit `3c4a8d7`, L42; 4o vii nuovo e superato, **4o viii nuovo: FALLITO ×2, B20**; `9c62f84` 3 · 3 · 2 con vii ×4 + viii ×2) |
 | 2026-11-21h | v17 | **4** | 2 | 2 | training-quality (commit `bcb9e5e`, B20; **caso 4 PASS**; v16 sullo stesso commit 3 · 3 · 2 per «controllo da riscrivere»; `9c62f84` 3 · 3 · 2, v17 = v16) |
+| 2026-11-23 | v17 | 2 | **4** | 2 | training-quality (commit `8b5f9b9`, verticale; 2b e 4i = modello v17 da aggiornare, non contati come PASS; v18 proposta e non applicata, D-Q4; `b287d19` 4 · 2 · 2) |
