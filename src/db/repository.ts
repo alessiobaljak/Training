@@ -1,5 +1,6 @@
 import { statiDaFissare } from '../engine/draft.ts';
 import { proposteDeiRitest, type PropostaRitest } from '../engine/ritest.ts';
+import { eserciziFuori } from '../engine/verticale.ts';
 import { getExercise } from '../data/exercises.ts';
 import { initialExerciseState } from '../engine/progression.ts';
 import { latestCompleteRound, latestTestResults, openRound, testRounds } from '../engine/ranges.ts';
@@ -193,6 +194,18 @@ export class ShadowRepository {
   /** Giro lasciato a metà, da riprendere. */
   async getOpenRound(): Promise<TestRound | null> {
     return openRound(await this.store.all<StoredTestResult>('testResults'));
+  }
+
+  /**
+   * L15 (T-47): la risposta alla scheda «Prima della prima verticale», o
+   * `null` per riproporla («Riattiva» nelle impostazioni).
+   */
+  async setSceltaInversioni(scelta: { readonly data: string; readonly esito: 'ok' | 'salta' } | null): Promise<AppSettings> {
+    if (scelta !== null) requireIsoDate(scelta.data, 'inversioni.data');
+    const settings = await this.getSettings();
+    const updated: AppSettings = { ...settings, inversioni: scelta, updatedAt: now() };
+    await this.store.put('settings', updated);
+    return updated;
   }
 
   /** Registra che il backup è stato scaricato. Lo chiama la UI dopo il salvataggio. */
@@ -517,11 +530,13 @@ export class ShadowRepository {
       this.listSuggestions(),
     ]);
     const salvati = new Map(stati.map((stato) => [stato.exercise, stato]));
+    /* L15: chi ha saltato la verticale non ha il pike in nessun piano, e niente da decidere su di lui. */
+    const fuori = eserciziFuori((await this.readSettings()).inversioni?.esito ?? null);
     return proposteDeiRitest(
       tests,
       (slug) => salvati.get(slug) ?? initialExerciseState(getExercise(slug), tests),
       new Set(decisioni.map((record) => record.id)),
-    );
+    ).filter((proposta) => !fuori.has(proposta.verdict.exercise));
   }
 
   /**

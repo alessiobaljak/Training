@@ -17,7 +17,8 @@ import { blockPerSide } from '../../engine/rest.ts';
 import { ExerciseArt } from '../components/ExerciseArt.tsx';
 import { formatClock } from '../hooks/useTimers.ts';
 import { Badge, Button, Card, Screen, SectionTitle } from '../components/primitives.tsx';
-import { useExerciseStates, useLatestTests, useSessions } from '../hooks/useData.ts';
+import { useExerciseStates, useLatestTests, useSessions, useSettings } from '../hooks/useData.ts';
+import { conIngresso, gradinoNelBlocco, sedutaPerLeInversioni } from '../../engine/verticale.ts';
 import { navigate } from '../router.ts';
 import type {
   ExerciseSlug,
@@ -52,7 +53,7 @@ interface Contesto {
 function Riga({ block, contesto }: { readonly block: ProgramBlock; readonly contesto: Contesto }) {
   const exercise = getExercise(block.exercise);
   const range = resolveBlockRange(block, exercise, contesto.tests);
-  const gradino = contesto.states.get(exercise.slug)?.level ?? null;
+  const gradino = gradinoNelBlocco(block, contesto.states.get(exercise.slug)?.level ?? null);
   const perLato = blockPerSide(block, contesto.states);
   const minimo = minWorkSeconds(block, exercise, perLato, contesto.states.get(exercise.slug));
   const passato = contesto.previous.get(block.code);
@@ -78,6 +79,9 @@ function Riga({ block, contesto }: { readonly block: ProgramBlock; readonly cont
             {/* R21: un bersaglio, non un minimo. «almeno 0:30» contraddiceva la regola. */}
             {block.recordActual === true && block.prescription.kind === 'seconds' ? (
               `bersaglio ${String(block.prescription.max)}″, o finché la presa regge`
+            ) : block.cappedHold === true && block.prescription.kind === 'seconds' ? (
+              /* R25: un tetto, non un minimo da superare. */
+              `${String(block.sets)} × ${String(block.prescription.min)}-${String(block.prescription.max)}″ · il conto si ferma a ${String(block.prescription.max)}″`
             ) : (
               <>
                 {block.sets} × {range.kind === 'range' ? formatRange(range.range, range.unit) : '—'}
@@ -105,7 +109,9 @@ function Riga({ block, contesto }: { readonly block: ProgramBlock; readonly cont
 }
 
 export function CircuitOverview({ sessionId }: { readonly sessionId: SessionId }) {
-  const session = getAnySession(sessionId);
+  const settings = useSettings();
+  /* L15: con «Salta la verticale» la scheda è quella senza verticale né pike. */
+  const session = sedutaPerLeInversioni(getAnySession(sessionId), settings?.inversioni?.esito ?? null);
   const tests = useLatestTests();
   const stored = useExerciseStates();
   const sessions = useSessions();
@@ -119,12 +125,18 @@ export function CircuitOverview({ sessionId }: { readonly sessionId: SessionId }
    */
   const prove = tests ?? new Map<TestId, TestResult>();
   const salvati = new Map((stored ?? []).map((state) => [state.exercise, state]));
-  const states = new Map<ExerciseSlug, ExerciseState>(
-    session.blocks.map((block) => [
-      block.exercise,
-      salvati.get(block.exercise) ?? initialExerciseState(getExercise(block.exercise), prove),
-    ]),
-  );
+  /* T-46: la verticale è al gradino di R1 finché nessuna H1 è chiusa, come nel player. */
+  const states = conIngresso(
+    session,
+    new Map<ExerciseSlug, ExerciseState>(
+      session.blocks.map((block) => [
+        block.exercise,
+        salvati.get(block.exercise) ?? initialExerciseState(getExercise(block.exercise), prove),
+      ]),
+    ),
+    sessions ?? [],
+    (slug) => initialExerciseState(getExercise(slug), prove),
+  ).stati;
 
   const storico = (sessions ?? []).filter((entry) => entry.sessionId === session.id);
   const previous = lastLoggedByBlock(
@@ -237,7 +249,16 @@ export function CircuitOverview({ sessionId }: { readonly sessionId: SessionId }
                 («transizione 0″» sulla decompressione).
               */}
               <div className="mb-2 flex flex-wrap gap-2">
-                <Badge>{primo.sets === 1 ? '1 giro' : `${String(primo.sets)} giri`}</Badge>
+                {/* Un blocco solo si conta a serie: H1 ha due serie della stessa tenuta. */}
+                <Badge>
+                  {blocks.length === 1
+                    ? primo.sets === 1
+                      ? '1 serie'
+                      : `${String(primo.sets)} serie`
+                    : primo.sets === 1
+                      ? '1 giro'
+                      : `${String(primo.sets)} giri`}
+                </Badge>
                 {rest.kind === 'superset' ? (
                   <>
                     {/* R20: con zero fra i giri, la transizione vale anche fra un giro e l'altro. */}
@@ -250,7 +271,9 @@ export function CircuitOverview({ sessionId }: { readonly sessionId: SessionId }
                       </Badge>
                     ) : null}
                     {rest.roundRestSec > 0 ? (
-                      <Badge tone="accent">tra i giri {rest.roundRestSec}″</Badge>
+                      <Badge tone="accent">
+                        {blocks.length === 1 ? 'tra le serie' : 'tra i giri'} {rest.roundRestSec}″
+                      </Badge>
                     ) : primo.sets > 1 ? (
                       <Badge tone="accent">giri di fila</Badge>
                     ) : null}

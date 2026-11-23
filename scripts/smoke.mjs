@@ -73,7 +73,10 @@ async function waitForServer(timeoutMs = 90_000) {
 
 const failures = [];
 function check(condition, message) {
-  if (!condition) failures.push(message);
+  if (condition) return;
+  failures.push(message);
+  /* Con SMOKE_VERBOSE=1 i fallimenti si leggono subito, anche se poi lo script si ferma. */
+  if (process.env.SMOKE_VERBOSE === '1') console.log(`✗ ${message}`);
 }
 
 buildForTests();
@@ -2229,6 +2232,196 @@ try {
     if (Array.isArray(x)) return { arrayValue: { values: x.map(valoreA) } };
     return { mapValue: { fields: Object.fromEntries(Object.entries(x).map(([k, v]) => [k, valoreA(v)])) } };
   };
+
+  /*
+   * T-44 e T-47 (R25, L15): la verticale di H1, in apertura della Seduta 3.
+   *
+   * Senza risposta la seduta si apre con la scheda delle controindicazioni, e
+   * la prima serie non parte prima. «Salta» toglie verticale, polsi e pike;
+   * «Riattiva» la ripropone; «Nessuna di queste» la chiude per sempre. Poi la
+   * tenuta: parte solo al «Via», 5″ per salire, «Ho mollato» scrive i secondi
+   * tenuti, il conto si ferma a 30 e chiede.
+   */
+  {
+    const testoH = async () => (await page.locator('main').innerText()).trim();
+    const sceltaInversioni = async () => {
+      const doc = (await readFromEmulator('settings'))[0];
+      return valoreDa(doc?.fields?.inversioni) ?? null;
+    };
+    await page.goto(`${BASE}/#/seduta/circuito-3`, { waitUntil: 'load' });
+    await page.waitForTimeout(2500);
+    let letto = await testoH();
+    check(
+      letto.includes('Prima della prima verticale') && letto.includes('glaucoma') && letto.includes('Vale anche per il pike push-up'),
+      `T-47: senza risposta la Seduta 3 si apre con la scheda delle controindicazioni. Legge «${letto.slice(0, 200)}».`,
+    );
+    check(
+      (await page.getByRole('button', { name: 'Via', exact: true }).count()) === 0 && !letto.includes('Si parte'),
+      'T-47: con la scheda aperta non parte niente, né il riscaldamento né la prima serie di H1.',
+    );
+
+    await page.getByRole('button', { name: 'Salta la verticale', exact: true }).click();
+    await page.waitForTimeout(1500);
+    letto = await testoH();
+    check(
+      letto.includes('niente verticale e niente pike push-up finché non li riattivi dalle impostazioni'),
+      `T-47: dopo «Salta» la conferma dice cosa esce. Legge «${letto.slice(0, 200)}».`,
+    );
+    const dopoSalta = await sceltaInversioni();
+    check(dopoSalta?.esito === 'salta' && /^\d{4}-\d{2}-\d{2}$/.test(String(dopoSalta?.data)), `T-47: la scelta «salta» si registra con la data. Legge ${JSON.stringify(dopoSalta)}.`);
+
+    await page.goto(`${BASE}/#/scheda/circuito-3`, { waitUntil: 'load' });
+    await page.waitForTimeout(1500);
+    const s3senza = await testoH();
+    check(
+      !s3senza.includes('Verticale') && !s3senza.includes('Oscillazioni dei polsi') && s3senza.includes('Goblet squat'),
+      `T-47: con «Salta» la Seduta 3 non ha né la verticale né i polsi. Legge «${s3senza.slice(0, 300)}».`,
+    );
+    await page.goto(`${BASE}/#/scheda/circuito-2`, { waitUntil: 'load' });
+    await page.waitForTimeout(1500);
+    const s2senza = await testoH();
+    check(
+      s2senza.includes('Pike push-up: fuori, come hai scelto prima della verticale') && !/Pike push-up piedi rialzati/.test(s2senza),
+      `T-47: con «Salta» la Seduta 2 dice perché il pike non c’è, e non lo programma. Legge «${s2senza.slice(0, 300)}».`,
+    );
+
+    await page.goto(`${BASE}/#/impostazioni`, { waitUntil: 'load' });
+    await page.waitForTimeout(1500);
+    const riattiva = page.getByTestId('impostazioni-inversioni').getByRole('button', { name: 'Riattiva', exact: true });
+    check((await riattiva.count()) === 1, 'T-47: con «Salta» le impostazioni offrono «Riattiva».');
+    if ((await riattiva.count()) === 1) await riattiva.click();
+    await page.waitForTimeout(1500);
+    check((await sceltaInversioni()) === null, `T-47: «Riattiva» cancella la scelta. Legge ${JSON.stringify(await sceltaInversioni())}.`);
+
+    await page.goto(`${BASE}/#/seduta/circuito-3`, { waitUntil: 'load' });
+    await page.waitForTimeout(2500);
+    check((await testoH()).includes('Prima della prima verticale'), 'T-47: dopo «Riattiva» la scheda torna.');
+    await page.getByRole('button', { name: 'Nessuna di queste, comincio', exact: true }).click();
+    await page.waitForTimeout(1500);
+    check((await sceltaInversioni())?.esito === 'ok', `T-47: «Nessuna di queste» registra «ok». Legge ${JSON.stringify(await sceltaInversioni())}.`);
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForTimeout(2500);
+    check(!(await testoH()).includes('Prima della prima verticale'), 'T-47: con «ok» la scheda non compare più.');
+    /* Fuori dal player prima di toccare la bozza: il player la riscrive a ogni passo. */
+    await page.goto(`${BASE}/#/`, { waitUntil: 'load' });
+    await page.waitForTimeout(1500);
+
+    /* Alla serie 1 di H1 senza passare dal riscaldamento: una serie del goblet nella bozza, e il player riprende da H1. */
+    const bozzaH = (await readFromEmulator('sessions')).find(
+      (doc) => doc.fields?.sessionId?.stringValue === 'circuito-3' && doc.fields?.status?.stringValue === 'in-progress',
+    );
+    check(bozzaH !== undefined, 'T-44: la bozza della Seduta 3 deve essere nell’emulatore.');
+    if (bozzaH !== undefined) {
+      const voci = valoreDa(bozzaH.fields.exercises) ?? [];
+      check(
+        voci.some((voce) => voce.blockCode === 'H1' && voce.level === 1),
+        `T-46: la bozza nasce con H1 al gradino 1. Legge ${JSON.stringify(voci.find((voce) => voce.blockCode === 'H1'))}.`,
+      );
+      const conGoblet = voci.map((voce) =>
+        voce.blockCode === 'A1'
+          ? { ...voce, sets: [{ setIndex: 1, side: null, value: 12, rir: null, loadKg: 0, heartRate: null, note: null }] }
+          : voce,
+      );
+      await updateInEmulator(bozzaH.name, { exercises: valoreA(conGoblet) });
+      await page.waitForTimeout(2000);
+      const serieH1 = async () => {
+        const doc = (await readFromEmulator('sessions')).find((d) => d.name === bozzaH.name);
+        const voce = (valoreDa(doc?.fields?.exercises) ?? []).find((v) => v.blockCode === 'H1');
+        return { valori: (voce?.sets ?? []).map((set) => set.value), tempo: voce?.tempoRespected };
+      };
+      const viaH = page.getByRole('button', { name: 'Via', exact: true });
+      const mollatoH = page.getByRole('button', { name: 'Ho mollato', exact: true });
+
+      await page.goto(`${BASE}/#/seduta/circuito-3`, { waitUntil: 'load' });
+      await page.waitForTimeout(2500);
+      letto = await testoH();
+      check(
+        /^H1\b/.test(letto) && letto.includes('Verticale a L, piedi al muro') && (await viaH.count()) === 1,
+        `T-44: il player riprende da H1 serie 1, al gradino 1, fermo su «Via». Legge «${letto.slice(0, 200)}».`,
+      );
+      check(
+        letto.includes('Fino al primo segno, mai a cedere') && letto.includes('Un metro e mezzo libero intorno'),
+        'T-47: alla serie 1 di H1 la nota prima del «Via» c’è.',
+      );
+      check(
+        letto.includes('Mani a terra, a una gamba di distanza dal muro') && !letto.includes('schiena verso il muro'),
+        'T-47: si vede la nota del gradino 1, e non quella del 2.',
+      );
+
+      /* Durante la salita «Ho mollato» è un tocco sbagliato: niente si scrive, si torna a «Via». */
+      await viaH.click();
+      await page.waitForTimeout(1500);
+      check((await testoH()).includes('Sali'), 'T-44: dopo «Via» ci sono 5″ per salire.');
+      await mollatoH.click();
+      await page.waitForTimeout(800);
+      check((await viaH.count()) === 1 && (await serieH1()).valori.length === 0, `T-44: «Ho mollato» nella salita non scrive niente. Legge ${JSON.stringify(await serieH1())}.`);
+
+      /* «Ho mollato» a 12,7″ di tenuta scrive 12. */
+      await viaH.click();
+      await page.waitForTimeout(5000 + 12_700);
+      await mollatoH.click();
+      await page.waitForTimeout(2500);
+      const dopoDodici = await serieH1();
+      check(
+        dopoDodici.valori.length === 1 && (dopoDodici.valori[0] === 12 || dopoDodici.valori[0] === 13) && dopoDodici.tempo === false,
+        `T-44: «Ho mollato» a 12,7″ scrive 12, sotto il minimo: tempo non rispettato. Legge ${JSON.stringify(dopoDodici)}.`,
+      );
+      /* Il recupero di 60″ fra le serie, poi la serie 2: non parte da sola. */
+      letto = await testoH();
+      check(letto.includes('Recupero tra le serie'), `T-44: dopo la serie 1, il recupero tra le serie. Legge «${letto.slice(0, 120)}».`);
+      await page.getByRole('button', { name: 'Salta il recupero', exact: true }).click();
+      await page.waitForTimeout(2500);
+      letto = await testoH();
+      check(
+        /^H1\b/.test(letto) && letto.includes('serie 2 di 2') && (await viaH.count()) === 1 && !letto.includes('Fino al primo segno'),
+        `T-44: la serie 2 aspetta «Via», senza la nota della serie 1. Legge «${letto.slice(0, 200)}».`,
+      );
+
+      /* Lasciato correre oltre il tetto: il conto si ferma a 30 e chiede. «No» e 31 o 0: «Registra» spento. */
+      await viaH.click();
+      await page.waitForTimeout(5000 + 30_000 + 4000);
+      check((await testoH()).includes('Hai tenuto fino al segnale?'), `T-44: al tetto il conto si ferma e chiede. Legge «${(await testoH()).slice(0, 120)}».`);
+      check((await serieH1()).valori.length === 1, 'T-44: con la domanda aperta non si scrive niente.');
+      await page.getByRole('button', { name: 'No, sono sceso prima', exact: true }).click();
+      await page.waitForTimeout(400);
+      const campoH = page.getByLabel('Quanti secondi hai tenuto?');
+      const registraH = page.getByRole('button', { name: 'Registra', exact: true });
+      await campoH.fill('31');
+      const spento31 = await registraH.isDisabled();
+      await campoH.fill('30');
+      const spento30 = await registraH.isDisabled();
+      await campoH.fill('0');
+      const spento0 = await registraH.isDisabled();
+      await campoH.fill('24');
+      const acceso24 = !(await registraH.isDisabled());
+      check(spento31 && spento30 && spento0 && acceso24, `T-44: «Registra» spento a 31, 30 e 0, acceso a 24. Legge ${JSON.stringify({ spento31, spento30, spento0, acceso24 })}.`);
+      await registraH.click();
+      await page.waitForTimeout(2500);
+      check(JSON.stringify((await serieH1()).valori) === '[12,24]', `T-44: registrati 24 secondi. Legge ${JSON.stringify(await serieH1())}.`);
+
+      /* Di nuovo la serie 2: «Sì, 30″» scrive 30, mai di più. */
+      await page.getByRole('button', { name: 'Passo precedente' }).click();
+      await page.waitForTimeout(800);
+      await viaH.click();
+      await page.waitForTimeout(5000 + 30_000 + 1500);
+      await page.getByRole('button', { name: 'Sì, 30″', exact: true }).click();
+      await page.waitForTimeout(2500);
+      const finale = await serieH1();
+      check(JSON.stringify(finale.valori) === '[12,30]' && finale.tempo === false, `T-44: «Sì» scrive 30; con 12 nella serie 1 il tempo resta «no». Legge ${JSON.stringify(finale)}.`);
+      letto = await testoH();
+      check(letto.includes('Pausa di blocco') && letto.includes('Prima in ginocchio per due respiri'), `T-42: dopo H1, la pausa con l’uscita dalla verticale. Legge «${letto.slice(0, 200)}».`);
+
+      /* La panoramica: un tetto, non un minimo; serie, non giri. */
+      await page.goto(`${BASE}/#/scheda/circuito-3`, { waitUntil: 'load' });
+      await page.waitForTimeout(1500);
+      const panoramica = await testoH();
+      check(
+        panoramica.includes('2 × 20-30″ · il conto si ferma a 30″') && panoramica.includes('2 serie') && panoramica.includes('tra le serie 60″') && panoramica.includes('Oscillazioni dei polsi'),
+        `T-42: nella panoramica H1 dice serie, tetto e recupero, e il riscaldamento ha i polsi. Legge «${panoramica.slice(0, 400)}».`,
+      );
+      console.log(`R25: H1 ${JSON.stringify(finale)}; scheda L15 salta → riattiva → ok.`);
+    }
+  }
 
   await page.goto(`${BASE}/#/seduta/circuito-3`, { waitUntil: 'load' });
   await page.waitForTimeout(2500);

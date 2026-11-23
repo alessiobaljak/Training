@@ -16,7 +16,7 @@ import {
   stepSeconds,
   workStepCount,
 } from './circuit.ts';
-import type { GuidedStep } from './circuit.ts';
+import type { GuidedRestStep, GuidedStep } from './circuit.ts';
 import type { ProgramBlock, RestPrescription } from '../types/index.ts';
 
 const SUPERSET: RestPrescription = {
@@ -292,7 +292,8 @@ describe('R20 · la transizione fra i giri della finitura (B10)', () => {
   const settimanaPiena = CIRCUIT_SESSIONS.map((sessione) => buildGuidedPlan(sessione, 1));
 
   it('20.1 · a settimana piena e bonus zero ogni seduta cresce di 15″', () => {
-    expect(settimanaPiena.map((plan) => estimatedSeconds(plan))).toEqual([2320, 2215, 2178, 2383]);
+    /* La Seduta 3 ha in più la verticale (T-42): 2.178 + 185 = 2.363. */
+    expect(settimanaPiena.map((plan) => estimatedSeconds(plan))).toEqual([2320, 2215, 2363, 2383]);
   });
 
   it('20.2 e 20.3 · lo stesso passo, con lo stesso testo, in tutti e quattro i circuiti', () => {
@@ -312,7 +313,8 @@ describe('R20 · la transizione fra i giri della finitura (B10)', () => {
 
   it('20.4 · in scarico la finitura ha un giro solo: nessun passo nuovo, durata invariata', () => {
     const scarico = CIRCUIT_SESSIONS.map((sessione) => buildGuidedPlan(sessione, 6));
-    expect(scarico.map((plan) => estimatedSeconds(plan))).toEqual([1635, 1565, 1543, 1678]);
+    /* In scarico H1 ha una serie: polsi 20″ + 10″, una tenuta da 25″, 45″ prima del Tri-set A. */
+    expect(scarico.map((plan) => estimatedSeconds(plan))).toEqual([1635, 1565, 1643, 1678]);
     for (const plan of scarico) {
       expect(plan.some((step) => step.kind === 'rest' && step.hint.startsWith('Giro '))).toBe(false);
     }
@@ -489,12 +491,20 @@ describe('quello che la scheda chiede dentro una pausa', () => {
     expect(conCompito[0]?.task).toMatch(/negative/);
   });
 
-  it('le altre sedute non hanno compiti nelle pause', () => {
+  it('le altre sedute non hanno compiti nelle pause, salvo l’uscita dalla verticale nella 3', () => {
     for (const seduta of CIRCUIT_SESSIONS.slice(1)) {
       const conCompito = buildGuidedPlan(seduta, 1).filter(
-        (step) => step.kind === 'rest' && step.task !== null,
+        (step): step is GuidedRestStep => step.kind === 'rest' && step.task !== null,
       );
-      expect(conCompito, seduta.id).toHaveLength(0);
+      if (seduta.id !== 'circuito-3') {
+        expect(conCompito, seduta.id).toHaveLength(0);
+        continue;
+      }
+      /* T-42: alzarsi piano dopo la testa in giù, nella pausa fra H1 e il Tri-set A. */
+      expect(conCompito.map((step) => step.task)).toEqual([
+        'Prima in ginocchio per due respiri, poi in piedi. Poi prendi il kettlebell del goblet.',
+      ]);
+      expect(conCompito[0]?.seconds).toBe(45);
     }
   });
 });

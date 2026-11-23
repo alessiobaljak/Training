@@ -8,6 +8,7 @@ import { IN_A_ROW_WARNING, rotationState } from '../../engine/rotation.ts';
 import { getWeekState, programWeek, weekEndDate } from '../../engine/schedule.ts';
 import { pendingVerdicts, reviewDecisionId, reviewWeek } from '../../engine/review.ts';
 import { sessionDurationSeconds } from '../../engine/draft.ts';
+import { eserciziFuori, programmaPer, sedutaPerLeInversioni } from '../../engine/verticale.ts';
 import { formatClock } from '../hooks/useTimers.ts';
 import { IconaImpostazioni } from '../components/icons.tsx';
 import { MUSCLE_GROUP_LABELS } from '../../types/index.ts';
@@ -114,6 +115,8 @@ export function HomeScreen() {
   }
 
   const startDate = settings.programStartDate;
+  /* L15: con «Salta la verticale» le durate sono quelle del piano senza verticale né pike. */
+  const esitoInversioni = settings.inversioni?.esito ?? null;
   const week = startDate === null ? 1 : Math.max(1, programWeek(startDate, today));
   const weekState = getWeekState(week);
   const stati = new Map((exerciseStates ?? []).map((state) => [state.exercise, state]));
@@ -156,7 +159,8 @@ export function HomeScreen() {
           weekEnd: weekEndDate(startDate, settimanaChiusa),
           today,
           decisioni: suggestions,
-          durata: durataDellaSedutaDi,
+          durata: (slug, statiDi) => durataDellaSedutaDi(slug, statiDi, programmaPer(esitoInversioni)),
+          fuori: eserciziFuori(esitoInversioni),
         })
       : null;
   const decise = new Set((suggestions ?? []).map((record) => record.id));
@@ -370,7 +374,7 @@ export function HomeScreen() {
                 <p className="text-3xl leading-tight font-semibold">{prossima.name}</p>
                 <p className="mt-1 text-sm text-dim">{prossima.focus}</p>
               </div>
-              <Badge>{durata(prossima, stati)}</Badge>
+              <Badge>{durata(sedutaPerLeInversioni(prossima, esitoInversioni), stati)}</Badge>
             </div>
             <p className="mt-3 text-sm text-dim">
               Ultima volta: <span className="font-semibold text-ink">{quando(prossima.id)}</span>
@@ -451,7 +455,7 @@ export function HomeScreen() {
                       <span className="mt-0.5 block truncate text-xs text-dim">{session.focus}</span>
                     </span>
                     <span className="tabular shrink-0 text-right text-xs text-dim">
-                      <span className="block">{durata(session, stati)}</span>
+                      <span className="block">{durata(sedutaPerLeInversioni(session, esitoInversioni), stati)}</span>
                       <span className="block">{quando(session.id)}</span>
                     </span>
                   </button>

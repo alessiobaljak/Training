@@ -191,6 +191,78 @@ export function bloccoTolto(sessione: SessionId, codice: string): boolean {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Blocchi aggiunti                                                            */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Un blocco che la scheda non ha e l'app programma.
+ *
+ * È il simmetrico di `BloccoTolto`: la trascrizione del foglio resta com'è, e
+ * qui si dichiara che cosa si aggiunge, dove e perché. L'impronta delle sedute
+ * in `circuit.test.ts` lo applica, così ogni altra riga in più continua a
+ * farla fallire.
+ */
+export interface BloccoAggiunto {
+  readonly sessione: SessionId;
+  readonly codice: string;
+  /** L'esercizio del blocco, come nell'impronta. */
+  readonly esercizio: string;
+  /** Minuti stimati della seduta, prima e dopo. */
+  readonly minuti: { readonly scheda: number; readonly app: number };
+  readonly motivo: string;
+}
+
+export const BLOCCHI_AGGIUNTI: readonly BloccoAggiunto[] = [
+  {
+    sessione: 'circuito-3',
+    codice: 'H1',
+    esercizio: 'verticale-al-muro',
+    minuti: { scheda: 35, app: 39 },
+    motivo:
+      'Alessio, 2026-11-22: «puoi aggiungere handstand da qualche parte nella scheda». In apertura, da fresco, come la skill dello Shadow; nella Seduta 3 perché è la più corta, apre con le gambe e non con una spinta sopra la testa (D-24 a, 2026-11-23).',
+  },
+];
+
+/* -------------------------------------------------------------------------- */
+/* Riscaldamento diverso in una seduta                                         */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Un passo di riscaldamento che la scheda non ha, in una seduta sola.
+ *
+ * La scheda dice «riscaldamento come Seduta 1» per tutte e quattro: un passo in
+ * più in una seduta è una deviazione, e si dichiara come le altre.
+ */
+export interface DeviazioneRiscaldamento {
+  readonly sessione: SessionId;
+  readonly passo: string;
+  /** Il passo della scheda dopo cui si inserisce. */
+  readonly dopo: string;
+  readonly motivo: string;
+}
+
+export const DEVIAZIONI_RISCALDAMENTO: readonly DeviazioneRiscaldamento[] = [
+  {
+    sessione: 'circuito-3',
+    passo: 'Oscillazioni dei polsi in quadrupedia',
+    dopo: 'Circonduzioni di spalla',
+    motivo: 'La verticale carica i polsi in estensione con quasi tutto il peso: si preparano dove serve.',
+  },
+];
+
+/** Il riscaldamento della scheda con i passi aggiunti a quella seduta. */
+export function applicaDeviazioneRiscaldamento(sessione: SessionId, passiDaScheda: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const passo of passiDaScheda) {
+    out.push(passo);
+    for (const d of DEVIAZIONI_RISCALDAMENTO) {
+      if (d.sessione === sessione && d.dopo === passo) out.push(d.passo);
+    }
+  }
+  return out;
+}
+
+/* -------------------------------------------------------------------------- */
 /* Scale di progressione aggiunte                                              */
 /* -------------------------------------------------------------------------- */
 
@@ -230,6 +302,14 @@ export interface DeviazioneGradino {
 }
 
 export const DEVIAZIONI_GRADINO: readonly DeviazioneGradino[] = [
+  {
+    schema: 'handstand',
+    livello: 1,
+    scheda: 'Plank a mani alte contro il muro',
+    app: 'Verticale a L, piedi al muro',
+    motivo:
+      'D-25 (Alessio, 2026-11-23). Il nome del foglio si legge in tre modi: plank orizzontale, mani in alto sul muro, o mani a terra con i piedi al muro all’altezza delle anche. È il terzo: corpo a L, spalle sopra i polsi, ci si arriva dal plank camminando con i piedi sul muro.',
+  },
   {
     schema: 'horizontal-pull',
     livello: 1,
@@ -383,7 +463,12 @@ export function applicaDeviazioneMinuti(sessione: SessionId, minutiDaScheda: num
   const tolto = BLOCCHI_TOLTI.find(
     (d) => d.sessione === sessione && d.minuti.scheda === minutiDaScheda,
   );
-  return tolto?.minuti.app ?? minutiDaScheda;
+  if (tolto !== undefined) return tolto.minuti.app;
+
+  const aggiunto = BLOCCHI_AGGIUNTI.find(
+    (d) => d.sessione === sessione && d.minuti.scheda === minutiDaScheda,
+  );
+  return aggiunto?.minuti.app ?? minutiDaScheda;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -407,13 +492,6 @@ export const DEVIAZIONI_NOTA: readonly DeviazioneNota[] = [
     app: null,
     motivo:
       'Il player la dice dove serve: è l’istruzione della pausa del blocco A, al terzo giro (2026-11-12). Come nota della seduta si leggeva prima di cominciare, quando non serve.',
-  },
-  {
-    sessione: 'circuito-2',
-    scheda: 'È la più corta delle quattro. I minuti di margine sono il posto giusto per 2 serie opzionali di alzate laterali (12-18, RIR 0-1, 30" tra le due), in coda al Tri-set B.',
-    app: 'I minuti di margine sono il posto giusto per 2 serie opzionali di alzate laterali (12-18, RIR 0-1, 30" tra le due), in coda al Tri-set B.',
-    motivo:
-      'Nell’app la seduta più corta è la 3 (36:18 contro 36:55 a tempo e pausa della scheda): la frase della scheda non è più vera.',
   },
   {
     sessione: 'circuito-4',

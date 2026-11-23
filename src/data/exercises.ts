@@ -728,12 +728,17 @@ const EXERCISE_LIST = [
     secondaryMuscles: ['core'],
     measurement: 'seconds',
     loadPolicy: 'forbidden',
+    /*
+     * T-48: nella verticale la spalla si spinge verso le orecchie. «Lontane
+     * dalle orecchie» era il cue dell'L-sit e delle sospensioni: qui è la
+     * posizione che fa cedere.
+     */
     cues: [
-      'Mani a larghezza spalle, dita aperte: si corregge spingendo sui polpastrelli.',
-      'Costole chiuse e bacino sotto le spalle: la schiena inarcata scarica sulle lombari.',
-      'Spingi attivamente il pavimento, spalle lontane dalle orecchie.',
-      'Errore tipico: appoggiarsi al muro e restarci, che allena l’attesa e non la posizione.',
-      'Misura valida: il tempo si ferma alla prima perdita di allineamento, non alla caduta.',
+      'Mani a larghezza spalle, dita aperte verso il muro: ci si corregge spingendo con i polpastrelli.',
+      'Braccia tese, spalle spinte verso le orecchie: spingi il pavimento lontano da te.',
+      'Testa fra le braccia e sguardo fra le mani; costole chiuse, la schiena non si inarca.',
+      'Errore tipico: tenere fino a cedere. A testa in giù un cedimento delle braccia è una caduta: si scende al primo segno.',
+      'Misura valida: il tempo si ferma al primo gomito che si piega o alla prima perdita di allineamento, non alla caduta.',
     ],
     videoQuery: 'wall handstand hold progression tutorial',
   },
@@ -951,6 +956,28 @@ const EXERCISE_LIST = [
       'Cerchi grandi e senza fretta: serve a portare sangue alla cuffia, non a stancarla.',
     ],
     videoQuery: 'shoulder circles warm up mobility drill',
+  },
+  {
+    /*
+     * T-43: solo nel riscaldamento della Seduta 3, perché la verticale carica
+     * i polsi in estensione con quasi tutto il peso. Come le circonduzioni,
+     * nessun volume: in riscaldamento non si registra nessuna serie.
+     */
+    slug: 'oscillazioni-polsi',
+    name: 'Oscillazioni dei polsi in quadrupedia',
+    pattern: null,
+    defaultLevel: null,
+    primaryMuscles: [],
+    secondaryMuscles: ['braccia'],
+    measurement: 'reps',
+    loadPolicy: 'forbidden',
+    cues: [
+      'In quadrupedia, mani sotto le spalle, dita aperte e in avanti, ginocchia sotto le anche.',
+      'Porta le spalle avanti oltre i polsi e torna indietro, piano: il palmo resta tutto a terra.',
+      'Errore tipico: caricare di colpo. Il peso cresce oscillazione dopo oscillazione.',
+      'Se il polso fa male, fermati: non è un esercizio da portare oltre il fastidio.',
+    ],
+    videoQuery: 'wrist warm up quadruped rocking',
   },
   {
     slug: 'affondo-con-rotazione',

@@ -14,6 +14,7 @@ import type {
 import { findExercise, getExercise } from '../data/exercises.ts';
 import { effectiveSets } from './schedule.ts';
 import { livelloVoci, zavorraDopoIlCambio } from './progression.ts';
+import { gradinoNelBlocco } from './verticale.ts';
 import type { SessionStep } from './rest.ts';
 
 /**
@@ -48,8 +49,17 @@ export function titleAtLevel(exercise: Exercise, level: LevelIndex | null): stri
   return getProgressionStep(exercise.pattern, level).name;
 }
 
-/** La nota della variante, se vale per il gradino a cui sei. */
+/**
+ * La nota della variante, se vale per il gradino a cui sei.
+ *
+ * Dove il blocco ha una nota per gradino (T-47, la verticale) vale quella del
+ * gradino attuale, e solo quella: l'entrata e l'uscita del 2 a chi è all'1
+ * direbbero di fare un'altra cosa.
+ */
 export function variantNoteAt(block: ProgramBlock, level: LevelIndex | null): string | undefined {
+  if (block.levelNotes !== undefined) {
+    return level === null ? undefined : block.levelNotes[gradinoNelBlocco(block, level)];
+  }
   if (block.variantNote === undefined) return undefined;
   if (block.variantNoteLevel === undefined) return block.variantNote;
   return level === block.variantNoteLevel ? block.variantNote : undefined;
@@ -79,7 +89,8 @@ export function buildDraftSession(params: DraftParams): LoggedSession {
     const exercise = getExercise(block.exercise);
     const state = states.get(block.exercise);
     const past = previous.get(block.code);
-    const level = state?.level ?? exercise.defaultLevel;
+    /* R25: in un blocco con tetto uno stato più alto si fa al tetto. */
+    const level = gradinoNelBlocco(block, state?.level ?? exercise.defaultLevel);
     /*
      * L'etichetta della volta scorsa vale solo se il gradino è ancora quello
      * (training-quality A11).
@@ -90,7 +101,7 @@ export function buildDraftSession(params: DraftParams): LoggedSession {
      * gradino non è cambiato l'etichetta scritta a mano resta, perché può dire
      * più del nome del gradino («con pausa», «presa larga»).
      */
-    const labelFromState = state === undefined ? exercise.name : variantLabelFor(exercise, state);
+    const labelFromState = state === undefined ? exercise.name : variantLabelFor(exercise, { ...state, level });
     return {
       blockCode: block.code,
       exercise: block.exercise,

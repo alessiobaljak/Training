@@ -26,6 +26,17 @@ export interface ProgressionStep {
    * li assegna (PROGRAM_RULES R1, PROGRESSION §5).
    */
   readonly eccentricOnly: boolean;
+  /**
+   * Il gradino si tiene o si ripete a testa in basso, con il peso sulle mani
+   * (programmi 2.6, T-46).
+   *
+   * Vale per tutta la verticale e per tutta la spinta verticale: il pike
+   * push-up a terra porta la testa in basso quanto il gradino 1 della
+   * verticale. Serve a R1 (riga 3 rev.: su un gradino a testa in basso,
+   * senza test, si parte da 1) e a L15 (chi dichiara una controindicazione
+   * non li fa).
+   */
+  readonly headDown: boolean;
 }
 
 /**

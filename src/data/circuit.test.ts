@@ -1,12 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { CIRCUIT_ORDER, CIRCUIT_SESSIONS, findCircuitSession, isCircuitSessionId } from './circuit.ts';
 import { findExercise, getExercise } from './exercises.ts';
-import { WEEK_ZERO_TESTS } from './tests.ts';
-import { DEVIAZIONI_NOTA, applicaDeviazioneNota } from './deviations.ts';
-import { buildGuidedPlan, clockOffsets, estimatedSeconds } from '../engine/circuit.ts';
+import { WEEK_ZERO_TESTS, testBaseline } from './tests.ts';
+import { getProgressionStep } from './progressions.ts';
+import {
+  BLOCCHI_AGGIUNTI,
+  DEVIAZIONI_NOTA,
+  DEVIAZIONI_RISCALDAMENTO,
+  applicaDeviazioneMinuti,
+  applicaDeviazioneNota,
+  applicaDeviazioneRiscaldamento,
+} from './deviations.ts';
+import { buildGuidedPlan, clockOffsets, estimatedSeconds, groupLabel } from '../engine/circuit.ts';
+import { DURATA_MASSIMA_SECONDI, initialExerciseState, leveDiTempo, rigaOtto } from '../engine/progression.ts';
 import { variantNoteAt } from '../engine/draft.ts';
 import { plannedVolumeByGroup } from '../engine/metrics.ts';
-import type { MuscleGroup } from '../types/index.ts';
+import type { ExerciseSlug, ExerciseState, MuscleGroup } from '../types/index.ts';
 
 /** Il tetto dichiarato: quaranta minuti, finitura compresa. */
 const TETTO_SECONDI = 40 * 60;
@@ -74,7 +83,7 @@ describe('circuit.ts — il programma attivo', () => {
     }
   });
 
-  it('chiude il riscaldamento con un giro di prova del primo blocco', () => {
+  it('chiude il riscaldamento con il giro di prova del Tri-set A', () => {
     /*
      * `rampGroup` non è un'etichetta: il player lo apre in un passo per ogni
      * esercizio del blocco. Scritto come riga unica chiedeva «un giro del
@@ -142,7 +151,7 @@ describe('circuit.ts — il programma attivo', () => {
     }
   });
 
-  it('ha la stessa struttura in tutte e quattro: A, B, finitura, decompressione', () => {
+  it('ha la stessa struttura in tutte e quattro: A, B, finitura, decompressione; la 3 apre con la verticale', () => {
     /*
      * Quattro blocchi con quattro ruoli, identici in tutte e quattro le
      * sedute. La versione precedente di questo file ne aveva quattro di
@@ -157,7 +166,11 @@ describe('circuit.ts — il programma attivo', () => {
       expect(conta('B'), `${session.id}/B`).toBe(3);
       expect(conta('F'), `${session.id}/F`).toBe(4);
       expect(conta('Z'), `${session.id}/Z`).toBe(3);
+      /* T-42: H1 «Abilità», un blocco solo, in apertura della Seduta 3 e di nessun'altra. */
+      const conVerticale = session.id === 'circuito-3';
+      expect(conta('H'), `${session.id}/H`).toBe(conVerticale ? 1 : 0);
       expect([...new Set(session.blocks.map((block) => block.group))], session.id).toEqual([
+        ...(conVerticale ? ['H'] : []),
         'A',
         'B',
         'F',
@@ -243,8 +256,16 @@ describe('circuit.ts — il programma attivo', () => {
      */
     const impronta = (id: string): readonly string[] =>
       (findCircuitSession(id)?.blocks ?? []).map((block) => `${block.code} ${block.exercise}`);
+    /*
+     * I blocchi che la scheda non ha passano da `BLOCCHI_AGGIUNTI`, in testa
+     * alla seduta: la lista qui sotto resta la trascrizione.
+     */
+    const conAggiunti = (id: string, righe: readonly string[]): readonly string[] => [
+      ...BLOCCHI_AGGIUNTI.filter((d) => d.sessione === id).map((d) => `${d.codice} ${d.esercizio}`),
+      ...righe,
+    ];
 
-    expect(impronta('circuito-1')).toEqual([
+    expect(impronta('circuito-1')).toEqual(conAggiunti('circuito-1', [
       'A1 trazioni-prona-presa-media',
       'A2 bulgarian-split-squat',
       'A3 dip-parallele-anelli',
@@ -258,9 +279,9 @@ describe('circuit.ts — il programma attivo', () => {
       'Z1 dead-hang',
       'Z2 apertura-anche',
       'Z3 respirazione-360',
-    ]);
+    ]));
 
-    expect(impronta('circuito-2')).toEqual([
+    expect(impronta('circuito-2')).toEqual(conAggiunti('circuito-2', [
       'A1 pike-pushup-piedi-rialzati',
       'A2 stacco-rumeno-manubri',
       'A3 rematore-inverso-trx',
@@ -274,9 +295,9 @@ describe('circuit.ts — il programma attivo', () => {
       'Z1 dead-hang',
       'Z2 apertura-anche',
       'Z3 respirazione-360',
-    ]);
+    ]));
 
-    expect(impronta('circuito-3')).toEqual([
+    expect(impronta('circuito-3')).toEqual(conAggiunti('circuito-3', [
       'A1 goblet-squat',
       'A2 push-up',
       'A3 pull-over-trx',
@@ -290,9 +311,9 @@ describe('circuit.ts — il programma attivo', () => {
       'Z1 dead-hang',
       'Z2 apertura-anche',
       'Z3 respirazione-360',
-    ]);
+    ]));
 
-    expect(impronta('circuito-4')).toEqual([
+    expect(impronta('circuito-4')).toEqual(conAggiunti('circuito-4', [
       'A1 hip-thrust-panca-bilaterale',
       'A2 rematore-manubrio-un-braccio',
       'A3 military-press-manubri',
@@ -306,7 +327,7 @@ describe('circuit.ts — il programma attivo', () => {
       'Z1 dead-hang',
       'Z2 apertura-anche',
       'Z3 respirazione-360',
-    ]);
+    ]));
   });
 
   it('ha lo stesso riscaldamento in tutte e quattro', () => {
@@ -325,9 +346,15 @@ describe('circuit.ts — il programma attivo', () => {
       'Affondo con rotazione',
       'Giro di prova del Tri-set A',
     ];
+    /* Con un'eccezione dichiarata: i polsi della Seduta 3, per la verticale (T-43). */
     for (const session of CIRCUIT_SESSIONS) {
-      expect((session.warmupSteps ?? []).map((passo) => passo.label), session.id).toEqual(atteso);
+      expect((session.warmupSteps ?? []).map((passo) => passo.label), session.id).toEqual(
+        applicaDeviazioneRiscaldamento(session.id, atteso),
+      );
     }
+    expect(DEVIAZIONI_RISCALDAMENTO.map((d) => d.sessione)).toEqual(['circuito-3']);
+    const polsi = findCircuitSession('circuito-3')?.warmupSteps?.find((passo) => passo.exercise === 'oscillazioni-polsi');
+    expect(polsi).toEqual(expect.objectContaining({ seconds: 20, reps: 10, perSide: false, prepara: 'H1' }));
   });
 
   it('tiene l’orologio della scheda, giro per giro', () => {
@@ -446,11 +473,12 @@ describe('volume settimanale del circuito per gruppo muscolare', () => {
      * per `training-designer`, aperta in `docs/SESSION_STATE.md`, non qualcosa
      * da correggere cambiando la scheda di nascosto.
      */
+    /* T-42: la verticale aggiunge 2 serie primarie alle spalle e mezza serie ciascuna al core. */
     expect(volume()).toEqual({
       braccia: 34.5,
-      core: 16.5,
+      core: 17.5,
       dorsali: 15,
-      spalle: 13.5,
+      spalle: 15.5,
       petto: 9,
       'femorali-glutei': 9,
       quadricipiti: 6,
@@ -537,11 +565,14 @@ describe('L26 · le note delle sedute', () => {
     }
   });
 
-  it('L26.4 · la seduta più corta è la 3, non la 2', () => {
+  it('L26.4 · con la verticale nella 3 la più corta torna la 2, e la più lunga resta la 4', () => {
     const durate = CIRCUIT_SESSIONS.map((s) => ({ id: s.id, secondi: estimatedSeconds(buildGuidedPlan(s, 1)) }));
-    const corta = [...durate].sort((a, b) => a.secondi - b.secondi)[0];
-    expect(corta?.id).toBe('circuito-3');
-    expect(findCircuitSession('circuito-2')?.note ?? '').not.toContain('più corta');
+    const ordinate = [...durate].sort((a, b) => a.secondi - b.secondi);
+    expect(ordinate[0]?.id).toBe('circuito-2');
+    expect(ordinate.at(-1)?.id).toBe('circuito-4');
+    /* La nota della scheda è di nuovo vera, quindi è quella della scheda (T-42). */
+    expect(findCircuitSession('circuito-2')?.note ?? '').toMatch(/^È la più corta delle quattro\./);
+    expect(DEVIAZIONI_NOTA.some((d) => d.sessione === 'circuito-2')).toBe(false);
   });
 
   it('21.13 · `recordActual` solo su Z1, e solo dove la regola lo ammette', () => {
@@ -558,18 +589,90 @@ describe('L26 · le note delle sedute', () => {
       }
     }
   });
+});
 
-  it('20.9 · il motivo della deviazione del circuito 2 dice le durate vere, transizione fra i giri compresa', () => {
-    /* Prima diceva 36:03 contro 36:40: R20 le ha allungate di 15″, e un numero scritto a mano resta indietro. */
-    const mmss = (secondi: number): string =>
-      `${String(Math.floor(secondi / 60))}:${String(secondi % 60).padStart(2, '0')}`;
-    const durata = (id: string): number => {
-      const sessione = findCircuitSession(id);
-      if (sessione === undefined) throw new Error(id);
-      return estimatedSeconds(buildGuidedPlan(sessione, 1));
-    };
-    const motivo = DEVIAZIONI_NOTA.find((d) => d.sessione === 'circuito-2')?.motivo ?? '';
-    expect(motivo).toContain(`${mmss(durata('circuito-3'))} contro ${mmss(durata('circuito-2'))}`);
-    expect(motivo).toContain('36:18 contro 36:55');
+/*
+ * T-42: la verticale in apertura della Seduta 3 (R24, D-24 a). Specifica:
+ * training/reports/2026-11-22-training-verticale.md §1.
+ */
+describe('T-42 · il blocco H1 della Seduta 3', () => {
+  const seduta = (id: string) => {
+    const s = findCircuitSession(id);
+    if (s === undefined) throw new Error(id);
+    return s;
+  };
+  const durata = (id: string): number => estimatedSeconds(buildGuidedPlan(seduta(id), 1));
+
+  it('H1 come la tabella: verticale al muro, 2 × 20-30″, isometrica, 60″ fra le serie e 45″ dopo', () => {
+    const h1 = seduta('circuito-3').blocks[0];
+    expect(h1).toEqual(
+      expect.objectContaining({
+        code: 'H1',
+        group: 'H',
+        exercise: 'verticale-al-muro',
+        sets: 2,
+        prescription: { kind: 'seconds', min: 20, max: 30 },
+        tut: 'isometrico',
+        rir: '1-2',
+        rest: { kind: 'superset', transitionMinSec: 0, transitionMaxSec: 0, roundRestSec: 60, blockRestSec: 45 },
+        perSide: false,
+        cappedHold: true,
+        maxLevel: 4,
+      }),
+    );
+    expect(h1?.workSeconds).toBeUndefined();
+    expect(h1?.excludeFromReview).toBeUndefined();
+    expect(Object.keys(h1?.levelNotes ?? {})).toEqual(['1', '2', '3', '4']);
+    expect(groupLabel(seduta('circuito-3'), 'H')).toBe('Abilità');
+  });
+
+  it('+185″ esatti sulla Seduta 3, le altre invariate, tutte dentro i 40′', () => {
+    /* Prima della verticale: 2.320, 2.215, 2.178, 2.383 (R20). */
+    expect(durata('circuito-1')).toBe(2320);
+    expect(durata('circuito-2')).toBe(2215);
+    expect(durata('circuito-3') - 2178).toBe(185);
+    expect(durata('circuito-4')).toBe(2383);
+    for (const s of CIRCUIT_SESSIONS) expect(durata(s.id), s.id).toBeLessThanOrEqual(TETTO_SECONDI);
+  });
+
+  it('i minuti stimati della Seduta 3 sono 39, dichiarati come deviazione', () => {
+    expect(seduta('circuito-3').estimatedMinutes).toBe(applicaDeviazioneMinuti('circuito-3', 35));
+    expect(seduta('circuito-3').estimatedMinutes).toBe(39);
+    expect(Math.ceil(durata('circuito-3') / 60)).toBe(40);
+  });
+
+  it('ai massimi di tempo e pausa la Seduta 3 resta sotto il tetto di R19: 52:35', () => {
+    const stati = new Map<ExerciseSlug, ExerciseState>();
+    for (const block of seduta('circuito-3').blocks) {
+      const exercise = getExercise(block.exercise);
+      let stato: ExerciseState = { ...initialExerciseState(exercise), level: exercise.defaultLevel };
+      while (leveDiTempo(block, stato).tempo.available) stato = { ...stato, eccentricBonusSeconds: stato.eccentricBonusSeconds + 1 };
+      while (leveDiTempo(block, stato).pausa.available) stato = { ...stato, bottomPauseBonusSeconds: stato.bottomPauseBonusSeconds + 1 };
+      stati.set(block.exercise, stato);
+    }
+    const massimo = estimatedSeconds(buildGuidedPlan(seduta('circuito-3'), 1, stati));
+    expect(massimo).toBe(52 * 60 + 35);
+    expect(massimo).toBeLessThanOrEqual(DURATA_MASSIMA_SECONDI);
+  });
+
+  it('nessun test nuovo all’onboarding: la verticale non ne ha (R4)', () => {
+    expect(testBaseline('handstand')).toBeNull();
+    /* I test che una seduta legge (riga 8 di R1): gli stessi di prima, e la verticale non ne aggiunge. */
+    const letti = new Set(
+      CIRCUIT_SESSIONS.flatMap((s) => s.blocks.map((b) => rigaOtto(getExercise(b.exercise))?.testId)).filter(
+        (id) => id !== undefined,
+      ),
+    );
+    expect(letti.size).toBe(7);
+    expect(rigaOtto(getExercise('verticale-al-muro'))).toBeNull();
+    expect(WEEK_ZERO_TESTS).toHaveLength(9);
+  });
+
+  it('il gradino 1 si chiama come la L al muro, e nessun cue dice «lontane dalle orecchie» (T-48)', () => {
+    expect(getProgressionStep('handstand', 1).name).toBe('Verticale a L, piedi al muro');
+    const cues = getExercise('verticale-al-muro').cues;
+    expect(cues).toHaveLength(5);
+    for (const cue of cues) expect(cue).not.toMatch(/lontan[ae] dalle orecchie/);
+    expect(cues.some((cue) => /verso le orecchie/.test(cue))).toBe(true);
   });
 });

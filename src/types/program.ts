@@ -168,6 +168,32 @@ export interface ProgramBlock {
    * riepilogo, e nessuna regola lo legge.
    */
   readonly recordActual?: true;
+  /**
+   * R25: tenuta con tetto (la verticale di H1, progressione 4.4).
+   *
+   * Ogni serie parte solo al «Via», con 5″ per salire che non si contano;
+   * poi un bip al minimo del range, un preavviso, e «Scendi» al massimo,
+   * dove il conto si ferma. Il valore scritto non supera mai il massimo, e
+   * in revisione «al tetto» vale «sopra il massimo» (R10a riga 1): senza,
+   * il blocco non salirebbe mai.
+   */
+  readonly cappedHold?: true;
+  /**
+   * Il gradino più alto che questo blocco propone e offre (R25, D-26).
+   *
+   * In H1 è il 4: i gradini 5 e 6 sono la verticale libera, che chiede
+   * un'uscita con la ruota che un telefono non insegna né controlla. Uno
+   * stato sopra il tetto si mostra al tetto. Assente, vale la scala intera.
+   */
+  readonly maxLevel?: LevelIndex;
+  /**
+   * Una nota per gradino, mostrata solo al proprio gradino (T-47).
+   *
+   * Nella verticale entrata e uscita cambiano a ogni gradino: la nota del 2
+   * («sali con uno slancio piccolo») a chi è all'1 direbbe di fare un'altra
+   * cosa.
+   */
+  readonly levelNotes?: Partial<Readonly<Record<LevelIndex, string>>>;
   /** `true` quando la scheda scrive "per gamba" / "per lato" nella colonna Rip. */
   readonly perSide: boolean;
   /** Precisazione della scheda sulla variante da usare in questo blocco. */
@@ -239,6 +265,13 @@ export interface WarmupStep {
   readonly perSide: boolean;
   /** Cosa guardare mentre lo si fa. */
   readonly hint: string;
+  /**
+   * Il codice del blocco che il passo prepara, quando ne prepara uno solo.
+   *
+   * Le oscillazioni dei polsi della Seduta 3 esistono per la verticale: se il
+   * blocco esce dal piano (L15, «Salta la verticale»), esce anche il passo.
+   */
+  readonly prepara?: string;
 }
 
 export interface ProgramSession {

@@ -42,6 +42,15 @@ export interface AppSettings {
    * manuale non lo fa nessuno, ed è l'unica rete di sicurezza che c'è.
    */
   readonly lastBackupAt: string | null;
+  /**
+   * L15: la risposta alla scheda «Prima della prima verticale» (T-47).
+   *
+   * `salta` toglie dal piano la verticale e il pike push-up; `ok` vuol dire
+   * «nessuna di queste». Assente o `null`: la scheda non è ancora stata
+   * vista, o è stata riproposta dalle impostazioni. La data fa l'id della
+   * decisione, `inversioni:<data>`, ed entra nel backup con il resto.
+   */
+  readonly inversioni?: { readonly data: string; readonly esito: 'ok' | 'salta' } | null;
   readonly createdAt: string;
   readonly updatedAt: string;
 }

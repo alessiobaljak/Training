@@ -1,4 +1,5 @@
 import { durataDellaSedutaDi } from '../../engine/circuit.ts';
+import { eserciziFuori, programmaPer } from '../../engine/verticale.ts';
 import { useState } from 'react';
 import { repository } from '../../db/repository.ts';
 import { addDays, formatDayLong, formatNumber, plural, todayIso } from '../../engine/dates.ts';
@@ -73,8 +74,9 @@ export function ReviewScreen({ week }: { readonly week: number }) {
     weekEnd: fine,
     today: oggi,
     decisioni: suggestions,
-    /* R19 in revisione (M22): lo stesso tetto della fine seduta. */
-    durata: durataDellaSedutaDi,
+    /* R19 in revisione (M22): lo stesso tetto della fine seduta, sul piano che si fa davvero (L15). */
+    durata: (slug, stati) => durataDellaSedutaDi(slug, stati, programmaPer(settings.inversioni?.esito ?? null)),
+    fuori: eserciziFuori(settings.inversioni?.esito ?? null),
   });
 
   const giaDeciso = new Set([

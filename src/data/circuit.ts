@@ -165,6 +165,23 @@ const CIRCONDUZIONI: WarmupStep = {
 };
 
 /**
+ * T-43: dieci oscillazioni dei polsi, solo nella Seduta 3.
+ *
+ * La verticale di H1 carica i polsi in estensione con quasi tutto il peso, e
+ * nessun altro passo del riscaldamento li prepara. È una deviazione dalla
+ * scheda («riscaldamento come Seduta 1»): vedi `DEVIAZIONI_RISCALDAMENTO`.
+ */
+const OSCILLAZIONI_POLSI: WarmupStep = {
+  label: 'Oscillazioni dei polsi in quadrupedia',
+  exercise: 'oscillazioni-polsi',
+  seconds: 20,
+  reps: 10,
+  perSide: false,
+  hint: 'Spalle avanti oltre i polsi e indietro, piano: il palmo resta a terra.',
+  prepara: 'H1',
+};
+
+/**
  * Dieci swing con il kettlebell da 16, eseguiti per la tecnica.
  *
  * «Tecnici» è terminologia di riscaldamento: si fanno per ripassare lo schema,
@@ -209,6 +226,17 @@ const RISCALDAMENTO: readonly WarmupStep[] = [
   CORDA,
   SCAPOLE,
   CIRCONDUZIONI,
+  SWING_TECNICO,
+  AFFONDI,
+  RAMPA_A,
+];
+
+/** La Seduta 3 prepara anche i polsi, per la verticale di H1. */
+const RISCALDAMENTO_S3: readonly WarmupStep[] = [
+  CORDA,
+  SCAPOLE,
+  CIRCONDUZIONI,
+  OSCILLAZIONI_POLSI,
   SWING_TECNICO,
   AFFONDI,
   RAMPA_A,
@@ -499,7 +527,46 @@ const SEDUTA_2: readonly ProgramBlock[] = [
   ...decompressione(),
 ];
 
+/**
+ * R24, H1 «Abilità»: la verticale al muro, in apertura della Seduta 3 (D-24 a).
+ *
+ * Da fresca, come la skill dello Shadow; prima del goblet squat, cioè prima di
+ * muscoli nuovi. Due serie da 20-30″: è la prima esposizione a testa in giù,
+ * e il tetto di 30″ limita il tempo che ci si passa. Nessun `workSeconds`: per
+ * una tenuta il minimo è il minimo del range, e la stima della serie (25″, con
+ * la salita) la fa il motore.
+ */
+const VERTICALE: ProgramBlock = {
+  code: 'H1',
+  group: 'H',
+  pairing: 'superset',
+  exercise: 'verticale-al-muro',
+  sets: 2,
+  prescription: { kind: 'seconds', min: 20, max: 30 },
+  reference: 'Abilità · verticale al muro',
+  tut: 'isometrico',
+  rir: '1-2',
+  rest: {
+    kind: 'superset',
+    transitionMinSec: 0,
+    transitionMaxSec: 0,
+    /* 60″ fra due tenute a testa in giù; 45″ per alzarsi e prendere il kettlebell. */
+    roundRestSec: 60,
+    blockRestSec: 45,
+  },
+  perSide: false,
+  cappedHold: true,
+  maxLevel: 4,
+  levelNotes: {
+    1: 'Mani a terra, a una gamba di distanza dal muro, dita aperte verso il muro. Appoggia i piedi al muro e sali camminando fino all’altezza delle anche, mentre le mani si avvicinano: spalle sopra i polsi. Per scendere, piedi giù un passo alla volta, poi ginocchia a terra.',
+    2: 'Mani a una spanna dal muro, schiena verso il muro. Sali con uno slancio piccolo, una gamba alla volta: i talloni sfiorano il muro, non lo colpiscono. Per scendere, una gamba alla volta, come sei salito.',
+    3: 'Parti come al gradino 1, poi sali con i piedi e avvicina le mani finché sono a una spanna dal muro, pancia verso il muro. Per scendere, allontana le mani e riporta giù i piedi, un passo alla volta.',
+    4: 'Come al gradino 3. Stacca dal muro una gamba per volta, pochi secondi ciascuna: le spalle non si muovono. Si scende come al gradino 3, con tutte e due le gambe al muro.',
+  },
+};
+
 const SEDUTA_3: readonly ProgramBlock[] = [
+  VERTICALE,
   {
     code: 'A1',
     group: 'A',
@@ -704,6 +771,9 @@ const SEDUTA_4: readonly ProgramBlock[] = [
  * diverso (jumping jack, step rapidi al box, una cerniera d'anca) e lasciava
  * cadere lo swing tecnico e le scapole da due sedute su quattro. Era una
  * variazione inventata.
+ *
+ * Un'eccezione dichiarata: la Seduta 3 ha in più le oscillazioni dei polsi,
+ * per la verticale di H1 (`DEVIAZIONI_RISCALDAMENTO`, T-43).
  */
 
 export const CIRCUIT_SESSIONS: readonly ProgramSession[] = Object.freeze([
@@ -730,8 +800,8 @@ export const CIRCUIT_SESSIONS: readonly ProgramSession[] = Object.freeze([
     estimatedMinutes: 36,
     warmup: [],
     warmupSteps: RISCALDAMENTO,
-    /* Diversa dalla scheda: vedi `DEVIAZIONI_NOTA` (L26). */
-    note: 'I minuti di margine sono il posto giusto per 2 serie opzionali di alzate laterali (12-18, RIR 0-1, 30" tra le due), in coda al Tri-set B.',
+    /* Con la verticale nella Seduta 3 la frase della scheda torna vera (T-42). */
+    note: 'È la più corta delle quattro. I minuti di margine sono il posto giusto per 2 serie opzionali di alzate laterali (12-18, RIR 0-1, 30" tra le due), in coda al Tri-set B.',
     blocks: SEDUTA_2,
   },
   {
@@ -740,9 +810,13 @@ export const CIRCUIT_SESSIONS: readonly ProgramSession[] = Object.freeze([
     name: 'Seduta 3',
     focus: 'volume · gambe e larghezza',
     kind: 'circuit',
-    estimatedMinutes: 35,
+    /* La scheda dice 35: con la verticale sono 39 (`BLOCCHI_AGGIUNTI`). */
+    estimatedMinutes: 39,
     warmup: [],
-    warmupSteps: RISCALDAMENTO,
+    warmupSteps: RISCALDAMENTO_S3,
+    pauseTasks: {
+      H: 'Prima in ginocchio per due respiri, poi in piedi. Poi prendi il kettlebell del goblet.',
+    },
     blocks: SEDUTA_3,
   },
   {

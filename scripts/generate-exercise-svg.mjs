@@ -874,6 +874,8 @@ const EXERCISES = {
   'corda-battaglia-onde-alternate': ['rope', {}, 'Corda da battaglia: onde alternate, un braccio su e uno giu'],
   'scapular-pull-up': ['scap-pull', {}, 'Scapular pull-up: braccia dritte, scendono solo le scapole'],
   'circonduzioni-spalle': ['shoulder-circle', {}, 'Circonduzioni di spalla: cerchi ampi a braccio disteso'],
+  /* T-43: nascosta (FIGURE_SENZA_IMMAGINE) finché Alessio non approva una figura in quadrupedia. */
+  'oscillazioni-polsi': ['mobility', {}, 'Oscillazioni dei polsi in quadrupedia'],
   'affondo-con-rotazione': ['lunge', {}, 'Affondo con rotazione: in affondo, poi il torace che ruota'],
   'stacco-rumeno-manubri': ['hinge', {}, 'Stacco rumeno: in piedi, poi anche indietro con le tibie verticali'],
   'goblet-squat': ['goblet', {}, 'Goblet squat: peso al petto, poi anca sotto il ginocchio'],
@@ -1029,7 +1031,8 @@ const STEPS = {
   'sissy-squat-l6': ['sissy', {}, 'Sissy squat con eccentrica lenta'],
 
   /* Verticale: dal plank a mani alte alla verticale libera. */
-  'handstand-l1': ['pike', { feet: 0 }, 'Plank a mani alte contro il muro'],
+  /* T-48: la posa è del pike push-up, non del gradino 1; nascosta finché non c'è la figura della L al muro. */
+  'handstand-l1': ['pike', { feet: 0 }, 'Verticale a L, piedi al muro'],
   'handstand-l2': ['handstand', {}, 'Verticale al muro con la schiena al muro'],
   'handstand-l3': ['handstand', {}, 'Verticale al muro con la pancia al muro'],
   'handstand-l4': ['handstand', {}, 'Verticale al muro con una gamba staccata'],

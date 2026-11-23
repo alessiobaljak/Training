@@ -10,6 +10,8 @@ import { initialExerciseState } from '../../engine/progression.ts';
 import { buildSessionPlan } from '../../engine/rest.ts';
 import { programWeek } from '../../engine/schedule.ts';
 import { todayIso } from '../../engine/dates.ts';
+import { conIngresso, sedutaPerLeInversioni } from '../../engine/verticale.ts';
+import type { SceltaInversioni } from '../../engine/verticale.ts';
 import type {
   ExerciseSlug,
   ExerciseState,
@@ -57,10 +59,27 @@ export interface SessionDraft {
    * del giorno; test, misure e livelli restano.
    */
   readonly discard: () => Promise<void>;
+  /**
+   * L15 (T-47): la risposta alla scheda «Prima della prima verticale».
+   * `undefined` finché le impostazioni non sono lette, `null` senza risposta.
+   */
+  readonly inversioni: SceltaInversioni | null | undefined;
+  /** Registra la risposta: con `salta` il piano perde verticale e pike. */
+  readonly decidiInversioni: (esito: SceltaInversioni['esito']) => Promise<void>;
 }
 
 export function useSessionDraft(sessionId: SessionId): SessionDraft {
-  const program = useMemo(() => getAnySession(sessionId), [sessionId]);
+  const [inversioni, setInversioni] = useState<SceltaInversioni | null | undefined>(undefined);
+  /*
+   * L15: con «Salta la verticale» la seduta perde verticale, pike e polsi.
+   * Gli stati si leggono per tutta la seduta della scheda; la bozza nasce dal
+   * piano che si fa davvero.
+   */
+  const scheda = useMemo(() => getAnySession(sessionId), [sessionId]);
+  const program = useMemo(
+    () => sedutaPerLeInversioni(scheda, inversioni?.esito ?? null),
+    [scheda, inversioni],
+  );
 
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState<LoggedSession | null>(null);
@@ -78,6 +97,7 @@ export function useSessionDraft(sessionId: SessionId): SessionDraft {
     const load = async (): Promise<void> => {
       const today = todayIso();
       const settings = await repository.readSettings();
+      setInversioni(settings.inversioni ?? null);
       const currentWeek =
         settings.programStartDate === null
           ? 1
@@ -92,24 +112,34 @@ export function useSessionDraft(sessionId: SessionId): SessionDraft {
        */
       const slugs = [
         ...new Set(
-          program.blocks.flatMap((block) => [
+          scheda.blocks.flatMap((block) => [
             block.exercise,
             ...(block.alternatives ?? []).map((entry) => entry.exercise),
           ]),
         ),
       ];
-      const stateEntries = await Promise.all(
+      const salvati = await Promise.all(
         slugs.map(async (slug): Promise<readonly [ExerciseSlug, ExerciseState]> => [
           slug,
           await repository.getExerciseState(slug),
         ]),
       );
 
-      const [confirmedSlugs, latestTests, history] = await Promise.all([
+      const [confermati, latestTests, history] = await Promise.all([
         repository.getConfirmedStates(slugs),
         repository.latestTests(),
         repository.listSessions({ sessionId }),
       ]);
+      /*
+       * T-46: finché nessuna seduta chiusa ha una voce di H1, la verticale è al
+       * gradino di R1, anche con uno stato salvato dallo Shadow. Quello stato
+       * non è «confermato»: alla chiusura R9c scrive il gradino fatto davvero.
+       */
+      const ingresso = conIngresso(scheda, new Map(salvati), history, (slug) =>
+        initialExerciseState(getExercise(slug), latestTests),
+      );
+      const stateEntries = [...ingresso.stati];
+      const confirmedSlugs = new Set([...confermati].filter((slug) => !ingresso.daRiscrivere.has(slug)));
 
       /*
        * Riprende la seduta di oggi, qualunque sia il suo stato.
@@ -133,7 +163,7 @@ export function useSessionDraft(sessionId: SessionId): SessionDraft {
        * più. La riscrittura delle quattro sedute ha cambiato l'esercizio a
        * trentatré codici su trentasei.
        */
-      const prescrittoOggi = new Map(program.blocks.map((block) => [block.code, block.exercise]));
+      const prescrittoOggi = new Map(scheda.blocks.map((block) => [block.code, block.exercise]));
       const previousByBlock = lastLoggedByBlock(history, sessionId, id, prescrittoOggi);
 
       const session =
@@ -142,7 +172,8 @@ export function useSessionDraft(sessionId: SessionId): SessionDraft {
           id,
           date: today,
           week: currentWeek,
-          session: program,
+          /* Il piano che si fa davvero: senza i blocchi tolti da «Salta la verticale». */
+          session: sedutaPerLeInversioni(scheda, settings.inversioni?.esito ?? null),
           states: new Map(stateEntries),
           previous: previousByBlock,
         });
@@ -159,7 +190,7 @@ export function useSessionDraft(sessionId: SessionId): SessionDraft {
     };
 
     void load();
-  }, [program, sessionId]);
+  }, [scheda, sessionId]);
 
   /*
    * Il piano dipende anche dai livelli: sono loro a dire se un blocco si
@@ -181,6 +212,12 @@ export function useSessionDraft(sessionId: SessionId): SessionDraft {
     setStates((current) => new Map(current).set(state.exercise, state));
     setConfirmed((current) => new Set(current).add(state.exercise));
     if (salva) void repository.saveExerciseState(state);
+  }, []);
+
+  const decidiInversioni = useCallback(async (esito: SceltaInversioni['esito']): Promise<void> => {
+    const scelta: SceltaInversioni = { data: todayIso(), esito };
+    await repository.setSceltaInversioni(scelta);
+    setInversioni(scelta);
   }, []);
 
   const discard = useCallback(async (): Promise<void> => {
@@ -214,6 +251,8 @@ export function useSessionDraft(sessionId: SessionId): SessionDraft {
     update,
     confirmExercise,
     discard,
+    inversioni,
+    decidiInversioni,
   };
 }
 

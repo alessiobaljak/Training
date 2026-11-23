@@ -663,6 +663,7 @@ export function SessionScreen({ sessionId }: { readonly sessionId: SessionId }) 
             state={exerciseState}
             label={logged?.variantLabel ?? exercise.name}
             mustConfirm={mustConfirm}
+            {...(block.maxLevel === undefined ? {} : { maxLevel: block.maxLevel })}
             onChange={(level, label) => {
               update((session) => setVariant(session, block.code, label, level));
               // Il cambio si salva subito: non c'è più una conferma a chiuderlo.

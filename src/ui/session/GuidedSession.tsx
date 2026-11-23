@@ -6,10 +6,23 @@ import {
   buildGuidedPlan,
   clockOffsets,
   estimatedSeconds,
+  faseTenuta,
   groupLabel,
+  segnaliTenuta,
+  tenutaConTettoMollata,
   tenutaDichiarata,
   tenutaMollata,
 } from '../../engine/circuit.ts';
+import {
+  BOTTONE_COMINCIO,
+  BOTTONE_SALTA,
+  NOTE_PRIMA_DEL_VIA,
+  TESTO_DOPO_SALTA,
+  TESTO_SCHEDA_INVERSIONI,
+  TITOLO_SCHEDA_INVERSIONI,
+  chiedeLaSchedaInversioni,
+  gradinoNelBlocco,
+} from '../../engine/verticale.ts';
 import type { GuidedRestStep, GuidedStep, GuidedWorkStep } from '../../engine/circuit.ts';
 import {
   closeSession,
@@ -343,8 +356,11 @@ function leggiStazione(step: GuidedWorkStep, contesto: Contesto): Stazione | nul
   const range = resolveBlockRange(blocco, esercizio, tests);
   const load = getLoadAvailability(esercizio, week);
   const perSide = step.step.perSide;
-  const gradino =
-    findLoggedExercise(draft, step.blockCode)?.level ?? states.get(esercizio.slug)?.level ?? null;
+  /* R25: in un blocco con tetto uno stato più alto si mostra al tetto. */
+  const gradino = gradinoNelBlocco(
+    blocco,
+    findLoggedExercise(draft, step.blockCode)?.level ?? states.get(esercizio.slug)?.level ?? null,
+  );
 
   /*
    * Il titolo segue il gradino, come la figura: quando il nome dell'esercizio
@@ -497,6 +513,8 @@ export function GuidedSession({ sessionId }: { readonly sessionId: SessionId }) 
   const [inPartenza, setInPartenza] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
   const [confermaUscita, setConfermaUscita] = useState(false);
+  /* L15: dopo «Salta la verticale» la conferma resta a schermo finché non si tocca «Continua». */
+  const [dopoSalta, setDopoSalta] = useState(false);
   /*
    * Le scelte di fine seduta si ricostruiscono da quello che è salvato, non
    * si tengono in memoria: una ricarica fra «Accetto» e «Salva e chiudi»
@@ -698,6 +716,20 @@ export function GuidedSession({ sessionId }: { readonly sessionId: SessionId }) 
   /* Il passo che viene dopo, per il recupero che lo deve annunciare. */
   const prossimo = plan[index + 1];
 
+  /*
+   * L15 (T-47): senza una risposta, la seduta con la verticale si apre con la
+   * scheda delle controindicazioni. La prima serie di H1 non parte prima.
+   */
+  const serveLaScheda = state.inversioni === null && chiedeLaSchedaInversioni(program);
+  const scegliInversioni = (esito: 'ok' | 'salta'): void => {
+    void state.decidiInversioni(esito).then(() => {
+      if (esito !== 'salta') return;
+      /* Il piano perde verticale e polsi: la posizione si rilegge sul piano nuovo. */
+      posizionato.current = false;
+      setDopoSalta(true);
+    });
+  };
+
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col">
       <Intestazione
@@ -732,7 +764,13 @@ export function GuidedSession({ sessionId }: { readonly sessionId: SessionId }) 
       ) : null}
 
       <main className="flex flex-1 flex-col px-4 py-4">
-        {inPartenza ? (
+        {serveLaScheda || dopoSalta ? (
+          <SchedaInversioni
+            dopoSalta={dopoSalta}
+            onScelta={scegliInversioni}
+            onContinua={() => { setDopoSalta(false); }}
+          />
+        ) : inPartenza ? (
           <PassoRecupero
             key="partenza"
             step={{
@@ -803,6 +841,19 @@ export function GuidedSession({ sessionId }: { readonly sessionId: SessionId }) 
                  * buoni. Il «sì» lo dà l'atleta, come vuole PROGRESSION_RULES §1;
                  * il «no» misurato resta, e basta una serie a darlo.
                  */
+                /*
+                 * R25: sulla tenuta con tetto il tempo si legge dal valore, non
+                 * si chiede: rispettato se ogni serie arriva al minimo.
+                 */
+                if (step.cappedHold) {
+                  const minimo = (() => {
+                    const p = program.blocks.find((entry) => entry.code === step.blockCode)?.prescription;
+                    return p?.kind === 'seconds' ? p.min : 0;
+                  })();
+                  const voce = findLoggedExercise(conGradino, step.blockCode);
+                  const tutte = voce !== undefined && voce.sets.length > 0 && voce.sets.every((entry) => entry.value >= minimo);
+                  return setTempoRespected(conGradino, step.blockCode, tutte);
+                }
                 return tempoRispettato
                   ? conGradino
                   : setTempoRespected(conGradino, step.blockCode, false);
@@ -898,6 +949,11 @@ function PassoRiscaldamento({
 /* Recupero                                                                    */
 /* -------------------------------------------------------------------------- */
 
+/** Un gruppo di un blocco solo si conta a serie, non a giri: H1 ha due serie della stessa tenuta. */
+function unBloccoSolo(program: ProgramSession, group: string): boolean {
+  return program.blocks.filter((block) => block.group === group).length === 1;
+}
+
 /** La scheda di ciò che arriva dopo, da leggere mentre il conto scende. */
 function Anteprima({
   prossimo,
@@ -936,7 +992,7 @@ function Anteprima({
       <p className="text-xs font-semibold tracking-wide text-dim uppercase">
         Poi · {prossimo.blockCode}
         {prossimo.step.totalSets > 1
-          ? ` · giro ${String(prossimo.step.setIndex)} di ${String(prossimo.step.totalSets)}`
+          ? ` · ${unBloccoSolo(contesto.program, prossimo.group) ? 'serie' : 'giro'} ${String(prossimo.step.setIndex)} di ${String(prossimo.step.totalSets)}`
           : ''}
       </p>
       <p className="mt-1 text-lg leading-tight font-semibold">{stazione.titolo}</p>
@@ -1032,7 +1088,7 @@ function PassoLavoro({ step, contesto, autoStart, onCommit }: PassoLavoroProps) 
   const minimo = step.workSeconds;
   const rimasti = Math.max(0, minimo - cronometro.seconds);
   const raggiunto = minimo === 0 || cronometro.seconds >= minimo;
-  useSegnali(rimasti, minimo > 0 && cronometro.running);
+  useSegnali(rimasti, minimo > 0 && cronometro.running && !step.cappedHold);
 
   /*
    * Arrivati qui avanzando, la serie è già cominciata. La tenuta di R21 no:
@@ -1041,8 +1097,9 @@ function PassoLavoro({ step, contesto, autoStart, onCommit }: PassoLavoroProps) 
    * tuo via.
    */
   useEffect(() => {
-    if (autoStart && !step.recordActual) start();
-  }, [autoStart, start, step.recordActual]);
+    /* R25: nemmeno la verticale. Le mani servono a terra, e una salita di fretta è il modo più semplice di sbagliarla. */
+    if (autoStart && !step.recordActual && !step.cappedHold) start();
+  }, [autoStart, start, step.recordActual, step.cappedHold]);
 
   const stazione = leggiStazione(step, contesto);
   const etichettaGradino =
@@ -1178,7 +1235,7 @@ function PassoLavoro({ step, contesto, autoStart, onCommit }: PassoLavoroProps) 
         <Badge tone="accent">{step.blockCode}</Badge>
         {step.step.totalSets > 1 ? (
           <span className="text-xs text-dim">
-            giro {step.step.setIndex} di {step.step.totalSets}
+            {unBloccoSolo(contesto.program, step.group) ? 'serie' : 'giro'} {step.step.setIndex} di {step.step.totalSets}
           </span>
         ) : null}
       </div>
@@ -1186,6 +1243,23 @@ function PassoLavoro({ step, contesto, autoStart, onCommit }: PassoLavoroProps) 
       <Prescrizione stazione={stazione} />
     </>
   );
+
+  /* ---------------------------------------------------------------------- */
+  /* R25: tenuta con tetto (la verticale di H1)                              */
+  /* ---------------------------------------------------------------------- */
+  if (step.cappedHold && blocco.prescription.kind === 'seconds') {
+    return (
+      <TenutaConTetto
+        step={step}
+        stazione={stazione}
+        minimo={blocco.prescription.min}
+        tetto={blocco.prescription.max}
+        etichetta={etichettaGradino}
+        unBloccoSolo={unBloccoSolo(contesto.program, step.group)}
+        onCommit={onCommit}
+      />
+    );
+  }
 
   /* ---------------------------------------------------------------------- */
   /* R21: tenuta con il tempo vero                                           */
@@ -1438,6 +1512,257 @@ function PassoLavoro({ step, contesto, autoStart, onCommit }: PassoLavoroProps) 
           <Button full size="xl" onClick={() => { primeAudio(); start(); }}>
             Via
           </Button>
+        )}
+      </Azione>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* R25: la tenuta con tetto                                                    */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * La verticale di H1 (T-44).
+ *
+ * Parte solo al «Via»: le mani servono a terra. Cinque secondi per salire,
+ * che non si contano; poi un bip e il conto da 0, un bip al minimo, un
+ * preavviso e «Scendi» al tetto, dove il conto si ferma. Il valore scritto
+ * non supera mai il tetto: lasciato correre, resta il tetto. Prima del
+ * segnale «Ho mollato» scrive i secondi tenuti; dopo, la domanda.
+ */
+function TenutaConTetto({
+  step,
+  stazione,
+  minimo,
+  tetto,
+  etichetta,
+  unBloccoSolo: aSerie,
+  onCommit,
+}: {
+  readonly step: GuidedWorkStep;
+  readonly stazione: Stazione;
+  readonly minimo: number;
+  readonly tetto: number;
+  readonly etichetta: { readonly label: string; readonly level: LevelIndex | null } | null;
+  readonly unBloccoSolo: boolean;
+  readonly onCommit: PassoLavoroProps['onCommit'];
+}) {
+  const cronometro = useStopwatch();
+  const { start, stop } = cronometro;
+  const [domanda, setDomanda] = useState<'nessuna' | 'segnale' | 'quanti'>('nessuna');
+  const [dichiarati, setDichiarati] = useState('');
+  const chiuso = useRef(false);
+  const segnali = segnaliTenuta(minimo, tetto);
+  const fase = faseTenuta(cronometro.seconds, tetto);
+  const tenuti = fase.fase === 'tieni' ? Math.floor(fase.tenuti) : fase.fase === 'tetto' ? tetto : 0;
+  const partita = cronometro.running || cronometro.seconds > 0;
+
+  /* I segnali, una volta ciascuno: il via della tenuta, il minimo, il preavviso, «Scendi». */
+  const suonati = useRef(new Set<string>());
+  useEffect(() => {
+    if (!cronometro.running) return;
+    const suona = (chiave: string, fai: () => void): void => {
+      if (suonati.current.has(chiave)) return;
+      suonati.current.add(chiave);
+      fai();
+    };
+    if (fase.fase === 'tieni' && tenuti >= 0) suona('via', () => { beep('tick'); });
+    if (fase.fase === 'tieni' && tenuti >= segnali.minimo) suona('minimo', () => { beep('done'); });
+    if (fase.fase === 'tieni' && tenuti >= segnali.preavviso) suona('preavviso', () => { beep('tick'); });
+    if (fase.fase === 'tetto') {
+      suona('scendi', () => {
+        vibrate([180, 80, 180]);
+        beep('done');
+      });
+      stop();
+      setDomanda('segnale');
+    }
+  }, [cronometro.running, fase.fase, tenuti, segnali, stop]);
+
+  const scrivi = (valore: number): void => {
+    if (chiuso.current) return;
+    chiuso.current = true;
+    const v = Math.min(tetto, valore);
+    onCommit(
+      [{ setIndex: step.step.setIndex, side: null, value: v, rir: null, loadKg: 0, heartRate: null, note: null }],
+      v >= minimo,
+      etichetta,
+    );
+  };
+
+  const scritti = tenutaDichiarata(dichiarati, tetto);
+  const nota = variantNoteAt(stazione.blocco, stazione.gradino);
+
+  return (
+    <div className="flex flex-1 flex-col">
+      <div className="flex items-center gap-2">
+        <Badge tone="accent">{step.blockCode}</Badge>
+        {step.step.totalSets > 1 ? (
+          <span className="text-xs text-dim">
+            {aSerie ? 'serie' : 'giro'} {step.step.setIndex} di {step.step.totalSets}
+          </span>
+        ) : null}
+      </div>
+      <h2 className="mt-3 text-2xl leading-tight font-semibold">{stazione.titolo}</h2>
+      <p className="mt-1 text-sm text-dim">
+        {minimo}-{tetto}″ · il conto si ferma a {tetto}″ · mai a cedere
+      </p>
+
+      {partita ? null : (
+        <>
+          <NotaVariante testo={nota} />
+          {step.step.setIndex === 1 ? (
+            <div className="mt-3 space-y-2" data-testid="prima-del-via">
+              {NOTE_PRIMA_DEL_VIA.map((testo) => (
+                <p key={testo} className="text-sm leading-snug">
+                  {testo}
+                </p>
+              ))}
+            </div>
+          ) : null}
+          <div className="mt-4">
+            <ExerciseArt slug={stazione.esercizio.slug} level={stazione.gradino} caption={false} compact />
+          </div>
+        </>
+      )}
+
+      {domanda === 'nessuna' ? (
+        <>
+          <div className="flex items-center justify-center py-6">
+            {!partita ? (
+              <Orologio seconds={tetto} tone="neutro" caption="Parte al tuo via: prima 5″ per salire" />
+            ) : fase.fase === 'sali' ? (
+              <Orologio seconds={fase.mancano} tone="recupero" caption="Sali: il conto parte dopo" />
+            ) : (
+              <Orologio
+                seconds={tenuti}
+                tone={tenuti >= minimo ? 'pronto' : 'neutro'}
+                caption={
+                  tenuti >= segnali.preavviso
+                    ? `A ${String(tetto)}″ scendi`
+                    : tenuti >= minimo
+                      ? 'Minimo fatto: al primo segno, scendi'
+                      : `Il minimo è ${String(minimo)}″`
+                }
+              />
+            )}
+          </div>
+          <Azione>
+            {partita ? (
+              <Button
+                full
+                size="lg"
+                variant="secondary"
+                onClick={() => {
+                  const valore = tenutaConTettoMollata(cronometro.seconds, tetto);
+                  /* Durante la salita o sotto un secondo è un tocco sbagliato: si torna a «Via». */
+                  if (valore === null) {
+                    cronometro.reset();
+                    suonati.current.clear();
+                    return;
+                  }
+                  scrivi(valore);
+                }}
+              >
+                Ho mollato
+              </Button>
+            ) : (
+              <Button full size="xl" onClick={() => { primeAudio(); start(); }}>
+                Via
+              </Button>
+            )}
+          </Azione>
+        </>
+      ) : domanda === 'segnale' ? (
+        <>
+          <p className="py-6 text-center text-xl font-semibold">Hai tenuto fino al segnale?</p>
+          <Azione>
+            <div className="space-y-3">
+              <Button full size="xl" onClick={() => { scrivi(tetto); }}>
+                Sì, {tetto}″
+              </Button>
+              <Button full size="lg" variant="secondary" onClick={() => { setDomanda('quanti'); }}>
+                No, sono sceso prima
+              </Button>
+            </div>
+          </Azione>
+        </>
+      ) : (
+        <>
+          <div className="py-6">
+            <label htmlFor="tenuta-tetto-secondi" className="mb-2 block text-sm font-medium text-dim">
+              Quanti secondi hai tenuto?
+            </label>
+            <input
+              id="tenuta-tetto-secondi"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={tetto - 1}
+              step={1}
+              value={dichiarati}
+              onChange={(event) => { setDichiarati(event.target.value); }}
+              className="tabular h-16 w-full rounded-full border border-line-strong/70 bg-surface/85 text-center text-3xl font-semibold text-ink"
+            />
+          </div>
+          <Azione>
+            <Button
+              full
+              size="xl"
+              disabled={scritti === null}
+              onClick={() => { if (scritti !== null) scrivi(scritti); }}
+            >
+              Registra
+            </Button>
+          </Azione>
+        </>
+      )}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* L15: la scheda prima della prima verticale                                  */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Una volta sola, prima della prima serie di H1 (T-47). La lista è una
+ * domanda, non una spiegazione: l'app non collega mai un sintomo a una di
+ * quelle condizioni. La risposta è un bottone, e nessun testo dell'atleta
+ * entra in un calcolo (L12).
+ */
+function SchedaInversioni({
+  dopoSalta,
+  onScelta,
+  onContinua,
+}: {
+  readonly dopoSalta: boolean;
+  readonly onScelta: (esito: 'ok' | 'salta') => void;
+  readonly onContinua: () => void;
+}) {
+  return (
+    <div className="flex flex-1 flex-col" data-testid="scheda-inversioni">
+      <h2 className="text-2xl leading-tight font-semibold">{TITOLO_SCHEDA_INVERSIONI}</h2>
+      {dopoSalta ? (
+        <p className="mt-4 text-base leading-relaxed">{TESTO_DOPO_SALTA}</p>
+      ) : (
+        <p className="mt-4 text-base leading-relaxed">{TESTO_SCHEDA_INVERSIONI}</p>
+      )}
+      <Azione>
+        {dopoSalta ? (
+          <Button full size="xl" onClick={onContinua}>
+            Continua
+          </Button>
+        ) : (
+          <div className="space-y-3">
+            <Button full size="lg" variant="secondary" onClick={() => { onScelta('salta'); }}>
+              {BOTTONE_SALTA}
+            </Button>
+            <Button full size="xl" onClick={() => { onScelta('ok'); }}>
+              {BOTTONE_COMINCIO}
+            </Button>
+          </div>
         )}
       </Azione>
     </div>

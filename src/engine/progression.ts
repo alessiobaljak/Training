@@ -1,4 +1,5 @@
 import { adjacentLevel, getProgressionStep } from '../data/progressions.ts';
+import { TESTO_FINE_SEDUTA_TENUTA } from './verticale.ts';
 import { CIRCUIT_SESSIONS } from '../data/circuit.ts';
 import { getExercise as getExerciseBySlug } from '../data/exercises.ts';
 import { ENDURANCE_REP_THRESHOLD, LEVA_MANUBRIO, LOAD_STEP_KG, LOAD_UNLOCK_WEEK, MANUBRI_KG, getLoadThreshold } from '../data/method.ts';
@@ -183,10 +184,11 @@ export function rigaOtto(exercise: Exercise): RigaOtto | null {
  * 1. esercizio senza scala: il suo gradino;
  * 2. solo in blocchi fuori dalla revisione (il dead hang della
  *    decompressione): il suo gradino, perché niente lo farà mai cambiare;
- * 3. scala senza test: il gradino dell'esercizio se è 1 o 2, altrimenti 1 —
- *    l'hip thrust su panca della Seduta 4 parte su panca, come dice la scheda,
- *    e il monopodalico non lo assegna nessuno a chi non ha mai fatto quello a
- *    due gambe;
+ * 3. scala senza test: il gradino dell'esercizio se è 1 o 2 e non è a testa
+ *    in basso, altrimenti 1 — l'hip thrust su panca della Seduta 4 parte su
+ *    panca, come dice la scheda, e il monopodalico non lo assegna nessuno a
+ *    chi non ha mai fatto quello a due gambe; la verticale parte dalla L con
+ *    i piedi al muro (riga 3 rev., T-46);
  * 4. la scheda prescrive sotto il gradino del test (il dip su panca): si
  *    rispetta, è una scelta;
  * 5. misure diverse fra test ed esercizio: il gradino dell'esercizio;
@@ -212,8 +214,14 @@ export function startingLevel(
   }
 
   const prova = testBaseline(pattern);
-  /* 3 */
-  if (prova === null) return prescritto <= 2 ? prescritto : 1;
+  /*
+   * 3, rev. (programmi 2.6, T-46): su un gradino a testa in basso si parte da
+   * 1. La verticale prescrive il 2, che si sale con uno slancio che nessun
+   * test misura; la spinta verticale un test ce l'ha, e qui non arriva.
+   */
+  if (prova === null) {
+    return prescritto <= 2 && !getProgressionStep(pattern, prescritto).headDown ? prescritto : 1;
+  }
   /* 4 */
   if (prescritto < prova.level) return prescritto;
   /* 5 */
@@ -431,12 +439,31 @@ export function isScarico(week: number): boolean {
   return DELOAD_WEEKS.includes(week);
 }
 
+/**
+ * Il gradino sopra o sotto **dentro questo blocco**.
+ *
+ * È `adjacentLevel` con due cose del blocco: il range fisso (che salta i
+ * gradini di sole negative) e il tetto di gradino (`maxLevel`, R25): in H1
+ * la verticale si ferma al 4, e il 5 non si propone né si offre.
+ */
+export function gradinoVicino(
+  pattern: MotorPattern,
+  level: LevelIndex,
+  direction: 1 | -1,
+  block: ProgramBlock,
+): LevelIndex | null {
+  const vicino = adjacentLevel(pattern, level, direction, isFixedRange(block));
+  if (vicino === null) return null;
+  if (direction === 1 && block.maxLevel !== undefined && vicino > block.maxLevel) return null;
+  return vicino;
+}
+
 /** Stato dell'esercizio con la variante strutturalmente esaurita (R6 Z2). */
 export function varianteEsaurita(exercise: Exercise, state: ExerciseState, block: ProgramBlock): boolean {
   return (
     exercise.pattern === null ||
     state.level === null ||
-    adjacentLevel(exercise.pattern, state.level, 1, isFixedRange(block)) === null
+    gradinoVicino(exercise.pattern, state.level, 1, block) === null
   );
 }
 
@@ -846,8 +873,16 @@ function variantLever(input: ProgressionInput): LeverAvailability {
   if (exercise.pattern === null || state.level === null) {
     return { lever: 'variant', label, available: false, reason: 'Questo esercizio non appartiene a una scala di progressione.' };
   }
-  if (adjacentLevel(exercise.pattern, state.level, 1, isFixedRange(input.block)) === null) {
-    return { lever: 'variant', label, available: false, reason: 'Sei già all’ultimo gradino eseguibile della scala.' };
+  if (gradinoVicino(exercise.pattern, state.level, 1, input.block) === null) {
+    return {
+      lever: 'variant',
+      label,
+      available: false,
+      reason:
+        input.block.maxLevel !== undefined && state.level >= input.block.maxLevel
+          ? `Sei al gradino ${String(input.block.maxLevel)}, l’ultimo di questo blocco.`
+          : 'Sei già all’ultimo gradino eseguibile della scala.',
+    };
   }
   if (!input.salita.consentita) {
     return { lever: 'variant', label, available: false, reason: testoSalitaInAttesa(state.level, input.salita) };
@@ -1038,7 +1073,7 @@ function buildSuggestion(
       const nextLevel =
         pattern === null || level === null
           ? null
-          : adjacentLevel(pattern, level, 1, isFixedRange(input.block));
+          : gradinoVicino(pattern, level, 1, input.block);
       if (pattern === null || nextLevel === null) {
         return { lever, title, change: 'Nessuna variante più difficile disponibile.', warning: null, nextState: state };
       }
@@ -1162,6 +1197,28 @@ export function evaluateProgression(input: ProgressionInput): ProgressionEvaluat
       suggestion: null,
       blockedReason: 'Questo blocco non ha un range di lavoro: la regola di avanzamento non si applica.',
       enduranceWarning,
+      motivoBlocco: null,
+      fuoriStato: null,
+    };
+  }
+
+  /*
+   * R25: a fine seduta un blocco con tetto non propone niente. Con due serie
+   * per seduta il testo di E3 («servono 3 serie complete») sarebbe falso e
+   * si ripeterebbe ogni volta: la verticale si giudica sulla coppia, nella
+   * revisione della settimana.
+   */
+  if (input.block.cappedHold === true) {
+    return {
+      closedRange: logged.sets.length > 0 && logged.sets.every((set) => set.value >= range.range.max),
+      tempoRespected: logged.tempoRespected,
+      triggered: false,
+      levers: levers.map((entry) =>
+        entry.lever !== 'reps' && entry.available ? { ...entry, available: false, reason: TESTO_FINE_SEDUTA_TENUTA } : entry,
+      ),
+      suggestion: null,
+      blockedReason: TESTO_FINE_SEDUTA_TENUTA,
+      enduranceWarning: null,
       motivoBlocco: null,
       fuoriStato: null,
     };

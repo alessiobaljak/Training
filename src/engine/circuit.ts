@@ -133,6 +133,11 @@ function minWorkSecondsDellaScheda(
   }
 
   const prescription = block.prescription;
+  /*
+   * R25: la tenuta con tetto parte al «Via» con 5″ per salire, che non si
+   * contano nella tenuta ma passano sull'orologio della seduta.
+   */
+  if (prescription.kind === 'seconds' && block.cappedHold === true) return prescription.min + SALITA_SEC;
   if (prescription.kind === 'seconds') return raddoppia(prescription.min);
   if (prescription.kind === 'duration') return prescription.minMinutes * 60;
 
@@ -167,6 +172,61 @@ export function isAutoComplete(block: ProgramBlock): boolean {
     prescription.kind === 'seconds' &&
     prescription.min === prescription.max
   );
+}
+
+/* -------------------------------------------------------------------------- */
+/* R25: la tenuta con tetto                                                    */
+/* -------------------------------------------------------------------------- */
+
+/** I secondi per salire dopo il «Via», che la tenuta non conta (R25, 2). */
+export const SALITA_SEC = 5;
+
+/** Secondi prima del tetto a cui suona il preavviso (R25, 3). */
+export const PREAVVISO_TETTO_SEC = 5;
+
+/** Dove sta una tenuta con tetto, secondo per secondo dal «Via». */
+export type FaseTenuta =
+  | { readonly fase: 'sali'; readonly mancano: number }
+  | { readonly fase: 'tieni'; readonly tenuti: number }
+  | { readonly fase: 'tetto' };
+
+/**
+ * La fase di una tenuta con tetto a `trascorsi` secondi dal «Via».
+ *
+ * I primi `SALITA_SEC` sono per salire; poi il conto parte da 0 e si ferma al
+ * tetto, qualunque cosa succeda dopo: lasciato correre a 45″ o a 120″, il
+ * valore resta il tetto (R25, 3 e 6).
+ */
+export function faseTenuta(trascorsi: number, tetto: number): FaseTenuta {
+  if (trascorsi < SALITA_SEC) return { fase: 'sali', mancano: SALITA_SEC - Math.floor(trascorsi) };
+  const tenuti = trascorsi - SALITA_SEC;
+  if (tenuti >= tetto) return { fase: 'tetto' };
+  return { fase: 'tieni', tenuti };
+}
+
+/**
+ * I segnali di una tenuta con tetto: un bip al minimo, un preavviso cinque
+ * secondi prima del tetto, «Scendi» al tetto. Secondi della tenuta, non
+ * dell'orologio: la salita non conta.
+ */
+export function segnaliTenuta(minimo: number, tetto: number): {
+  readonly minimo: number;
+  readonly preavviso: number;
+  readonly scendi: number;
+} {
+  return { minimo, preavviso: Math.max(minimo, tetto - PREAVVISO_TETTO_SEC), scendi: tetto };
+}
+
+/**
+ * Il valore da scrivere quando l'atleta tocca «Ho mollato» durante una
+ * tenuta con tetto: i secondi tenuti, interi, mai oltre il tetto. Durante la
+ * salita, o sotto un secondo di tenuta, è un tocco sbagliato: `null`.
+ */
+export function tenutaConTettoMollata(trascorsi: number, tetto: number): number | null {
+  const fase = faseTenuta(trascorsi, tetto);
+  if (fase.fase === 'sali') return null;
+  if (fase.fase === 'tetto') return tetto;
+  return tenutaMollata(fase.tenuti);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -273,6 +333,12 @@ export interface GuidedWorkStep {
   readonly autoComplete: boolean;
   /** R21: la stazione scrive il tempo tenuto davvero, con un bersaglio di `workSeconds`. */
   readonly recordActual: boolean;
+  /**
+   * R25: tenuta con tetto. Parte solo al «Via», 5″ per salire, conto fermo al
+   * massimo del range. `workSeconds` qui è la stima per l'orologio della
+   * seduta (salita più minimo), non un minimo da mostrare.
+   */
+  readonly cappedHold: boolean;
 }
 
 export interface GuidedRestStep {
@@ -484,7 +550,10 @@ function restBetween(
       tier: 'blocco',
       seconds,
       maxSeconds: seconds,
-      hint: `${groupLabel(session, step.group)} finito, ora ${groupLabel(session, next.group)}. Riparte da fermo su muscoli nuovi: questa pausa serve tutta.`,
+      hint:
+        step.group === 'H'
+          ? `Verticale finita, ora ${groupLabel(session, next.group)}. Alzati piano: la testa è stata in giù.`
+          : `${groupLabel(session, step.group)} finito, ora ${groupLabel(session, next.group)}. Riparte da fermo su muscoli nuovi: questa pausa serve tutta.`,
       ...(task === undefined ? {} : { task }),
     };
   }
@@ -513,6 +582,19 @@ function restBetween(
           : 'Solo il tempo di spostarti. Non è un recupero.',
     };
   }
+  /*
+   * Un gruppo di un blocco solo (H1) non ha giri: ha serie della stessa
+   * tenuta, e il recupero si chiama per quello che è.
+   */
+  const unSolo = session.blocks.filter((entry) => entry.group === step.group).length === 1;
+  if (unSolo && tierOf(step) === 'giro') {
+    return {
+      tier: 'serie',
+      seconds: step.rest.seconds,
+      maxSeconds: step.rest.maxSeconds,
+      hint: 'In piedi, respira. La serie dopo parte al tuo «Via».',
+    };
+  }
   return {
     tier: tierOf(step),
     seconds: step.rest.seconds,
@@ -536,6 +618,8 @@ function restBetween(
  */
 export function groupLabel(session: ProgramSession, group: string): string {
   const quanti = session.blocks.filter((block) => block.group === group).length;
+  /* R24: il blocco della verticale (T-42). */
+  if (group === 'H') return 'Abilità';
   if (group === 'F') return 'Finitura metabolica';
   if (group === 'Z') return 'Decompressione';
   if (quanti >= 3) return `Tri-set ${group}`;
@@ -649,6 +733,7 @@ export function buildGuidedPlan(
         block === undefined ? 0 : minWorkSeconds(block, undefined, step.perSide, states.get(step.exercise)),
       autoComplete: block !== undefined && isAutoComplete(block),
       recordActual: block?.recordActual === true,
+      cappedHold: block?.cappedHold === true,
     });
 
     const next = work[index + 1];

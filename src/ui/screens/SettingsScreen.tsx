@@ -541,6 +541,33 @@ export function SettingsScreen() {
         </Card>
 
         {/*
+          L15 (T-47): la risposta alla scheda «Prima della prima verticale».
+          «Riattiva» la cancella: la scheda torna alla prossima Seduta 3.
+        */}
+        <SectionTitle>Verticale e pike push-up</SectionTitle>
+        <div data-testid="impostazioni-inversioni">
+        <Card tone="muted">
+          <p className="text-sm leading-relaxed text-dim">
+            {settings?.inversioni === null || settings?.inversioni === undefined
+              ? 'Non hai ancora risposto: la domanda arriva prima della prima verticale.'
+              : settings.inversioni.esito === 'salta'
+                ? `Fuori dal ${formatDayLong(settings.inversioni.data)}: niente verticale e niente pike push-up.`
+                : `Risposto il ${formatDayLong(settings.inversioni.data)}: nessuna controindicazione.`}
+          </p>
+          {settings?.inversioni === null || settings?.inversioni === undefined ? null : (
+            <div className="mt-3">
+              <Button
+                variant="secondary"
+                onClick={() => { void repository.setSceltaInversioni(null); }}
+              >
+                {settings.inversioni.esito === 'salta' ? 'Riattiva' : 'Riproponi la domanda'}
+              </Button>
+            </div>
+          )}
+        </Card>
+        </div>
+
+        {/*
           Ricominciare da zero.
           `clearAll` esisteva da sempre e non la chiamava nessuno dall'app:
           c'era il modo di cancellare tutto nei test e non per chi usa il

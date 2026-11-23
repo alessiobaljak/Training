@@ -241,7 +241,8 @@ describe('progressions.ts — 17 scale da 6 livelli', () => {
     // Una deviazione che non trova la sua riga non devia niente: resta scritta
     // nel registro e nasconde il fatto che il nome è cambiato altrove.
     for (const deviazione of DEVIAZIONI_GRADINO) {
-      const dalFoglio = EXPECTED.find(([pattern]) => pattern === deviazione.schema);
+      /* Anche le scale aggiunte hanno una prima trascrizione: il gradino 1 della verticale (D-25) devia da quella. */
+      const dalFoglio = [...EXPECTED, ...AGGIUNTE].find(([pattern]) => pattern === deviazione.schema);
       expect(dalFoglio, deviazione.schema).toBeDefined();
       expect(dalFoglio?.[1][deviazione.livello - 1], deviazione.scheda).toBe(deviazione.scheda);
       expect(getProgressionStep(deviazione.schema, deviazione.livello).name).toBe(deviazione.app);
@@ -250,7 +251,9 @@ describe('progressions.ts — 17 scale da 6 livelli', () => {
 
   it.each(AGGIUNTE)('la scala aggiunta %s corrisponde a quella dichiarata', (pattern, names) => {
     const scale = getProgressionScale(pattern);
-    expect(scale.steps.map((s) => s.name)).toEqual(names);
+    expect(scale.steps.map((s) => s.name)).toEqual(
+      names.map((name, index) => applicaDeviazioneGradino(pattern, (index + 1) as LevelIndex, name)),
+    );
     expect(scale.steps.map((s) => s.level)).toEqual([1, 2, 3, 4, 5, 6]);
   });
 

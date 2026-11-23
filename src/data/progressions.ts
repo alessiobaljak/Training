@@ -148,7 +148,12 @@ const SCALE_NAMES: Readonly<Record<MotorPattern, readonly [string, string, strin
      * cambierebbe l'esercizio invece di renderlo più difficile.
      */
     handstand: [
-      'Plank a mani alte contro il muro',
+      /*
+       * D-25 (Alessio, 2026-11-23): il foglio scrive «Plank a mani alte contro
+       * il muro», che si legge in tre modi. È la L con i piedi al muro
+       * all'altezza delle anche: vedi `DEVIAZIONI_GRADINO`.
+       */
+      'Verticale a L, piedi al muro',
       'Verticale al muro, schiena al muro',
       'Verticale al muro, pancia al muro',
       'Verticale al muro con una gamba staccata',
@@ -194,12 +199,14 @@ function buildSteps(
 ): ProgressionScale['steps'] {
   const perSide = SCALE_PER_SIDE[pattern];
   const soloEccentrico = SCALE_ECCENTRIC_ONLY[pattern] ?? [];
+  const testaInGiu = SCALE_HEAD_DOWN[pattern] ?? [];
   const step = (level: LevelIndex, name: string): ProgressionStep => ({
     level,
     slug: `${pattern}-l${level}`,
     name,
     perSide: perSide[level - 1] ?? false,
     eccentricOnly: soloEccentrico[level - 1] ?? false,
+    headDown: testaInGiu[level - 1] ?? false,
   });
   return [
     step(1, names[0]),
@@ -262,6 +269,20 @@ const SCALE_ECCENTRIC_ONLY: Partial<
   'vertical-push': [false, false, true, false, false, false],
   dip: [false, true, false, false, false, false],
   'posterior-chain': [false, true, true, true, false, false],
+});
+
+/**
+ * Quali gradini si fanno a testa in basso, con il peso sulle mani (T-46).
+ *
+ * Tutta la verticale, e tutta la spinta verticale: il pike push-up, anche a
+ * terra, porta la testa in basso quanto il gradino 1 della verticale, e dal 3
+ * in su si è al muro a testa in giù. Le scale non elencate non ne hanno.
+ */
+const SCALE_HEAD_DOWN: Partial<
+  Record<MotorPattern, readonly [boolean, boolean, boolean, boolean, boolean, boolean]>
+> = Object.freeze({
+  handstand: [true, true, true, true, true, true],
+  'vertical-push': [true, true, true, true, true, true],
 });
 
 export const PROGRESSION_SCALES: readonly ProgressionScale[] = Object.freeze(

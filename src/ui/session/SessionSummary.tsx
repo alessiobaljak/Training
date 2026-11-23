@@ -333,7 +333,8 @@ export function SessionSummary({
                 </div>
               </div>
 
-              {evaluation.closedRange ? (
+              {/* R25: sulla verticale il tempo lo scrive il conto, non si chiede. */}
+              {evaluation.closedRange && block.cappedHold !== true ? (
                 /*
                   Finché non si risponde nessuno dei due è acceso.
                   Prima il campo nasceva a «sì»: la domanda arrivava già

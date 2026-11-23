@@ -647,3 +647,23 @@ describe('T-39 · gli stati si fissano con i test di prima della seduta', () => 
   }
 });
 
+
+describe('L15 · «Salta la verticale» (T-47)', () => {
+  it('la risposta si scrive con la data, e «Riattiva» la cancella', async () => {
+    expect((await repo.readSettings()).inversioni ?? null).toBeNull();
+    await repo.setSceltaInversioni({ data: '2026-11-23', esito: 'ok' });
+    expect((await repo.readSettings()).inversioni).toEqual({ data: '2026-11-23', esito: 'ok' });
+    await repo.setSceltaInversioni(null);
+    expect((await repo.readSettings()).inversioni).toBeNull();
+    await expect(repo.setSceltaInversioni({ data: '23/11', esito: 'salta' })).rejects.toThrow();
+  });
+
+  it('con «Salta» un ritest del pike non propone niente: il pike non è in nessun piano', async () => {
+    const pike = 'pike-pushup-piedi-rialzati';
+    await repo.saveExerciseState({ ...initialExerciseState(getExercise(pike)), level: 4 });
+    await repo.saveTestResult(testResultSingle('pike-push-up', '2026-04-11', 6, 2));
+    expect((await repo.proposteRitest()).map((p) => p.verdict.exercise)).toContain(pike);
+    await repo.setSceltaInversioni({ data: '2026-04-12', esito: 'salta' });
+    expect((await repo.proposteRitest()).map((p) => p.verdict.exercise)).not.toContain(pike);
+  });
+});

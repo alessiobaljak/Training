@@ -464,4 +464,7 @@ export const FIGURE_SENZA_IMMAGINE: ReadonlyMap<string, string> = new Map([
   ['horizontal-pull-l1', 'La foto è alla sbarra; il gradino 1 è agli anelli a 60° (T-37, 2026-11-21).'],
   ['rematore-inverso-trx-piedi-rialzati', 'La foto ha i piedi a terra; l’esercizio è a piedi rialzati.'],
   ['shrimp-squat-o-skater-squat', 'È lo stesso disegno dello skater squat, senza la mano sul piede dietro.'],
+  /* T-43 e T-48 (verticale nella Seduta 3, 2026-11-23): schede in training/reports/2026-11-22-training-verticale.md §5. */
+  ['oscillazioni-polsi', 'Esercizio nuovo: la figura in quadrupedia non c’è ancora, e quella generica non mostra i polsi.'],
+  ['handstand-l1', 'È la posa del pike push-up, non il gradino 1: la L con i piedi al muro all’altezza delle anche.'],
 ]);

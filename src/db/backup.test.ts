@@ -288,3 +288,41 @@ describe('backup di una versione precedente dei dati', () => {
     expect(validated.backup.data.weights).toEqual([]);
   });
 });
+
+describe('L15 · la risposta alla scheda della verticale (T-47)', () => {
+  it('entra nel backup e torna uguale', async () => {
+    await seed();
+    await repo.setSceltaInversioni({ data: '2026-11-23', esito: 'salta' });
+    const file = await exportBackup(repo);
+    const validato = parseBackup(serializeBackup(file));
+    expect(validato.backup.data.settings[0]?.inversioni).toEqual({ data: '2026-11-23', esito: 'salta' });
+    const altro = new ShadowRepository(new MemoryStore());
+    await importBackup(altro, validato, 'replace');
+    expect((await altro.readSettings()).inversioni).toEqual({ data: '2026-11-23', esito: 'salta' });
+  });
+
+  it('un backup di prima, senza il campo, si legge come «non ancora risposto»', async () => {
+    await seed();
+    const file = await exportBackup(repo);
+    const letto = parseBackup(serializeBackup(file)).backup;
+    expect(letto.data.settings[0]?.inversioni).toBeUndefined();
+  });
+
+  it('un esito inventato è rifiutato', () => {
+    const backup = minimalBackup();
+    backup['data'] = {
+      settings: [
+        {
+          id: 'app',
+          programStartDate: null,
+          dataVersion: DATA_VERSION,
+          lastBackupAt: null,
+          inversioni: { data: '2026-11-23', esito: 'forse' },
+          createdAt: 'x',
+          updatedAt: 'x',
+        },
+      ],
+    };
+    expect(() => validateBackup(backup)).toThrow(BackupError);
+  });
+});

@@ -1,7 +1,7 @@
 import { cosaDellaScelta } from './decadenza.ts';
 import { getExercise } from '../data/exercises.ts';
 import { LOAD_UNLOCK_WEEK, getLoadThreshold } from '../data/method.ts';
-import { adjacentLevel, getProgressionStep } from '../data/progressions.ts';
+import { getProgressionStep } from '../data/progressions.ts';
 import { getAnySession } from '../data/sessions.ts';
 import { getTest, testBaseline } from '../data/tests.ts';
 import { addDays, formatDayLong, formatNumber } from './dates.ts';
@@ -12,8 +12,8 @@ import {
   aumentoRecente,
   zavorraDopoIlCambio,
   effectiveTempo,
+  gradinoVicino,
   initialExerciseState,
-  isFixedRange,
   isLevaManubrio,
   leveDiTempo,
   manubrioDopo,
@@ -28,6 +28,7 @@ import {
   varianteEsaurita,
 } from './progression.ts';
 import { isTempoBreakdown } from './notation.ts';
+import { cautelaSalitaInSecondi, testoTettoDiGradino, verdettoGradinoUno } from './verticale.ts';
 import { formatRange, resolveBlockRange } from './ranges.ts';
 import type { RangeUnit, WorkRange } from './ranges.ts';
 import type {
@@ -205,6 +206,12 @@ export interface WeeklyReviewInput {
    * sono più d'una, `null` se nessuna. Senza, il tetto non si controlla.
    */
   readonly durata?: (esercizio: ExerciseSlug, stati: ReadonlyMap<ExerciseSlug, ExerciseState>) => number | null;
+  /**
+   * L15 (T-47): gli esercizi che non sono in nessun piano, dopo «Salta la
+   * verticale». Niente verdetti né leve su di loro, anche se compaiono in
+   * sedute di prima.
+   */
+  readonly fuori?: ReadonlySet<ExerciseSlug>;
 }
 
 /** L'esito di un esercizio, prima di finire in un elenco. */
@@ -369,6 +376,7 @@ function reviewInterna(
   const compaiono: ExerciseSlug[] = [];
   for (const session of dellaSettimana) {
     for (const slug of voci.get(session.id)?.keys() ?? []) {
+      if (input.fuori?.has(slug) === true) continue;
       if (!compaiono.includes(slug)) compaiono.push(slug);
     }
   }
@@ -531,7 +539,6 @@ function reviewInterna(
     const riferimento = ultima === undefined ? undefined : vociDi(ultima, slug)[0];
     if (riferimento === undefined) continue;
     const { range, unit } = riferimento;
-    const rangeFisso = isFixedRange(riferimento.block);
 
     const livelloTesto =
       exercise.pattern === null || before.level === null
@@ -542,14 +549,21 @@ function reviewInterna(
       .map((session) => `${formatDayLong(session.date)} ${valoriDi(session, unit)}`)
       .join(' · ')}, su un range di ${formatRange(range, unit)}.`;
 
+    /* Il gradino vicino dentro il blocco: in H1 il tetto è il 4 (R25, D-26). */
     const giu =
       exercise.pattern === null || before.level === null
         ? null
-        : adjacentLevel(exercise.pattern, before.level, -1, rangeFisso);
+        : gradinoVicino(exercise.pattern, before.level, -1, riferimento.block);
     const su =
       exercise.pattern === null || before.level === null
         ? null
-        : adjacentLevel(exercise.pattern, before.level, 1, rangeFisso);
+        : gradinoVicino(exercise.pattern, before.level, 1, riferimento.block);
+    /*
+     * R25: su un blocco con tetto nessun valore supera il massimo, perché il
+     * conto si ferma lì. «Al tetto» vale «sopra» (R10a, 1): senza, la
+     * verticale non salirebbe mai.
+     */
+    const conTetto = riferimento.block.cappedHold === true;
     const recente = aumentoRecente(slug, decisioni, sessions, today);
     const fermoSetteGiorni = (): Esito => ({
       tipo: 'fermo',
@@ -572,7 +586,7 @@ function reviewInterna(
       const voci = sedute.flatMap((session) => vociDi(session, slug));
       const values = voci.flatMap(({ voce }) => righeVere(voce.sets).map((set) => set.value));
       const serieVereQui = voci.reduce((somma, { voce }) => somma + serieVere(voce.sets).length, 0);
-      const sopra = values.filter((value) => value > range.max).length;
+      const sopra = values.filter((value) => (conTetto ? value >= range.max : value > range.max)).length;
       const almeno = values.filter((value) => value >= range.max).length;
       const sotto = values.filter((value) => value < range.min).length;
 
@@ -602,6 +616,21 @@ function reviewInterna(
                 bottomPauseBonusSeconds: 0,
                 loadKg: zavorra.loadKg,
               },
+            },
+          };
+        }
+        /* R25: al gradino 1 di un blocco con tetto non c'è un test da rifare (consigli 4.4). */
+        if (conTetto) {
+          return {
+            tipo: 'verdetto',
+            verdict: {
+              exercise: slug,
+              exerciseName: exercise.name,
+              kind: 'range-da-rifare',
+              lever: 'reps',
+              ...verdettoGradinoUno(exercise.name, range.min, numeri),
+              stateBefore: before,
+              stateAfter: before,
             },
           };
         }
@@ -734,7 +763,9 @@ function reviewInterna(
             evidence: `${numeri} Sopra il massimo su tutte e ${String(values.length)} le serie.`,
             change: `Livello ${String(before.level)} → ${String(su)}. Si riparte dal minimo del range, al tempo della scheda${zavorraSu.clausola === null ? '' : `; ${zavorraSu.clausola}`}.`,
             caution:
-              'Aspettati di perdere il 30-40% delle ripetizioni. È normale e corretto: è il segno che il carico è aumentato davvero.',
+              unit === 'seconds'
+                ? cautelaSalitaInSecondi(range.min)
+                : 'Aspettati di perdere il 30-40% delle ripetizioni. È normale e corretto: è il segno che il carico è aumentato davvero.',
             stateBefore: before,
             stateAfter: { ...before, level: su, eccentricBonusSeconds: 0, bottomPauseBonusSeconds: 0, loadKg: zavorraSu.loadKg },
           },
@@ -810,10 +841,13 @@ function reviewInterna(
       const leveFinite = (): Esito =>
         tetto
           ? alMassimoCon('tetto', testoTetto)
-          : alMassimoCon(
-              'leve-finite',
-              'Hai esaurito le leve su questo esercizio: serve un cambio di programmazione, non un altro giro.',
-            );
+          : conTetto && before.level !== null && riferimento.block.maxLevel !== undefined && before.level >= riferimento.block.maxLevel
+            ? /* D-26: al tetto di gradino il blocco si ferma, e il testo dice perché. */
+              alMassimoCon('leve-finite', testoTettoDiGradino(exercise.name, range.max, riferimento.block.maxLevel))
+            : alMassimoCon(
+                'leve-finite',
+                'Hai esaurito le leve su questo esercizio: serve un cambio di programmazione, non un altro giro.',
+              );
 
       /* R10a, 5. Senza carico, le leve sono finite. */
       if (exercise.loadPolicy === 'forbidden') return leveFinite();

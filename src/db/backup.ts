@@ -228,6 +228,15 @@ function readSession(value: unknown, path: string, warnings: string[]): LoggedSe
   };
 }
 
+function readInversioni(value: unknown, path: string): NonNullable<AppSettings['inversioni']> | null {
+  if (value === null) return null;
+  const row = expectRecord(value, path);
+  return {
+    data: expectIsoDate(row['data'], `${path}.data`),
+    esito: expectOneOf(row['esito'], ['ok', 'salta'] as const, `${path}.esito`),
+  };
+}
+
 function readSettings(value: unknown, path: string): AppSettings {
   const row = expectRecord(value, path);
   const startDate = row['programStartDate'];
@@ -240,6 +249,8 @@ function readSettings(value: unknown, path: string): AppSettings {
       row['lastBackupAt'] === undefined || row['lastBackupAt'] === null
         ? null
         : expectString(row['lastBackupAt'], `${path}.lastBackupAt`),
+    /* L15 (T-47): assente nei backup fatti prima della verticale. */
+    ...(row['inversioni'] === undefined ? {} : { inversioni: readInversioni(row['inversioni'], `${path}.inversioni`) }),
     createdAt: expectString(row['createdAt'], `${path}.createdAt`),
     updatedAt: expectString(row['updatedAt'], `${path}.updatedAt`),
   };
