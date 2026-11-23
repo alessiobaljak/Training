@@ -44,6 +44,8 @@ l'app applica R1 riga 3 rev., più prudente; `29` B1: solo questo cambia su 9.14
 superato. Caso 6: 256 file, 0 approvati, 1 non registrato (`oscillazioni-polsi.svg`). verify: 1.021 test, 44 file.
 **La v18 non è applicata: il sistema dei permessi ha negato la modifica dello script** (un controllo del gate che fa
 passare due FALLITO). Proposta sotto; decide Alessio (D-Q4).
+**2026-11-23b: `fa46ab6` e `485877a` identici a `8b5f9b9` (2 · 4 · 2, stesso 2b, stesso 4i); 6b: 256 file, 0 non registrati.**
+Con la v18 attendo su `485877a` **2 · 3 · 3** (B21 chiuso: 1b non fallisce, il caso 1 resta NON COPERTO per il dolore).
 
 ## Proposta v18 (2026-11-23, NON applicata: attende D-Q4)
 
@@ -290,3 +292,4 @@ con `weekEnd = fine(W)` e `today = fine(W) + 1` dove non detto.
 | 2026-11-21g | v16 | 3 | 3 | 2 | training-quality (commit `3c4a8d7`, L42; 4o vii nuovo e superato, **4o viii nuovo: FALLITO ×2, B20**; `9c62f84` 3 · 3 · 2 con vii ×4 + viii ×2) |
 | 2026-11-21h | v17 | **4** | 2 | 2 | training-quality (commit `bcb9e5e`, B20; **caso 4 PASS**; v16 sullo stesso commit 3 · 3 · 2 per «controllo da riscrivere»; `9c62f84` 3 · 3 · 2, v17 = v16) |
 | 2026-11-23 | v17 | 2 | **4** | 2 | training-quality (commit `8b5f9b9`, verticale; 2b e 4i = modello v17 da aggiornare, non contati come PASS; v18 proposta e non applicata, D-Q4; `b287d19` 4 · 2 · 2) |
+| 2026-11-23b | v17 | 2 | 4 | 2 | training-quality (commit `fa46ab6` e `485877a`, correzioni B21 A20 M25 e T-49; uguale a `8b5f9b9` salvo 6b, 0 non registrati) |

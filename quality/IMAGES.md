@@ -21,6 +21,8 @@ Verifiche più vecchie (2026-11-08, 2026-11-09b): testo integrale in
 - `steps/handstand-l1.svg` (pike, titolo nuovo «Verticale a L, piedi al muro») e `exercises/oscillazioni-polsi.svg`
   (figura in piedi a braccia alzate, titolo «in quadrupedia», non registrata): nascoste, non inoltrabili. L50.
 - Non mi sono arrivate dal media lead (LIBRARY: «da verificare» / «da rifare»); guardate perché H1 le mette nel blocco.
+- **2026-11-23b**: nascoste in `64b86ca` (`verticale-al-muro`, l2-l4) e `485877a` (l5, l6): `19` dà «NESSUNA (lista)» a ogni
+  gradino. Registro: l5, l6 ancora «da verificare … visibile» in `485877a` (L57).
 
 ## 2026-11-21f · figure tolte in `db2544e` e `9d7b20f` (scala `horizontal-pull` agli anelli, T-37)
 

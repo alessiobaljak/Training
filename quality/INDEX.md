@@ -1,11 +1,11 @@
 # /quality/ — indice
-2026-11-23 · atleti **v1** · scenari v1 + §9 (+ P-MAN, 9.5) · griglia **v3 approvata**, composizione v2 · nucleo **v17** (v18 proposta)
+2026-11-23b · atleti **v1** · scenari v1 + §9 (+ P-MAN, 9.5) · griglia **v3 approvata**, composizione v2 · nucleo **v17** (v18 proposta)
 
-## Ultima misura — 2026-11-23, commit `8b5f9b9` (la verticale nella S3, T-42…T-48; sopra `b287d19` in produzione)
-**NO-GO per il push**: **B21** (Bloccante: con «Salta la verticale» il test del pike resta nei giri) e **A20** (Alto: figure
-dei gradini 2-4 = verticale libera). Resto conforme (`29`: H.1-H.12, +185 s, 52:35, tetto 30″, gradino ≤ 4, R1 rev., L15).
-Nucleo **v17 2 · 4 · 2** (2b, 4i = modello da aggiornare); **v18 proposta, negata dal sistema dei permessi** → D-Q4.
-Bloccanti **4** + 4ᵖ (B6 B8 M4 B21) · Alti 3 · Medi 13 · Bassi 39. verify (1.021) da me. Rapporto: `quality/reports/2026-11-23-quality-8b5f9b9.md`.
+## Ultima misura — 2026-11-23b, `fa46ab6` e `485877a` (correzioni del NO-GO della verticale e T-49)
+**GO per il push di `485877a`**: B21, A20, M25 chiusi; T-49 conforme; nuovi solo Bassi L55-L57. Nucleo **v17 2 · 4 · 2** (2b, 4i =
+modello, non PASS; v18 = D-Q4, non adottata). `30` e `29` senza NO. Bloccanti **3** + 4ᵖ (B6 B8 M4) · Alti 2 · Medi 12 · Bassi 42.
+verify (1.030) da me. Rapporto: `quality/reports/2026-11-23-quality-8b5f9b9.md` (coda 2026-11-23b).
+Prima (2026-11-23, `8b5f9b9`): NO-GO per B21 e A20.
 
 ## Soglie
 **Approvate da Alessio il 2026-11-12**: C1-C8, regola di esito, S1-S10, voci v3. B1-B4
@@ -27,10 +27,10 @@ Uno stato giusto non basta: guardare anche **cosa precompila il player la seduta
 ## Cosa contiene ogni file
 - `PERSONAS.md` P1-P11 · `SCENARIOS.md` 30 scenari + §9 · `UNTRUSTED_INPUT.md` U1-U16, proprietà tiene.
 - `GRID.md` gravità, criteri, S1-S10, v3 + proposta v4, D5 · `RESULTS.md` misure, aperte, ultime 10 chiuse, immagini, ricalcoli · `SAFETY_CORE.md` 8 casi v17 · `IMAGES.md` · `ARCHIVE.md`, `ARCHIVE-2.md`, `ARCHIVE-3.md` (pieni) · `ARCHIVE-4.md` (in uso, ~250 righe: il prossimo spostamento va in un `ARCHIVE-5.md`).
-- `scripts/` (`node --experimental-strip-types quality/scripts/X.mts` dalla radice di una copia): `safety-core` **v17**, `01`, `03`-`11`, `13` v2, `15`-`17`, `18` (riferimento B18 + R23), `19-figure`, `20-ritest-r16.mjs` e `23-r9c-browser.mjs` (browser, `node`), `21-r17`, `22-r9c`, `24-r20-r21` (radici come argomenti), `25-r9b-r9c-b18`, `26-t37-t38-t39`, `27-l42-selettore` (B e C solo sulla composizione vecchia), `28-b20-peso` (da aggiornare: `gradinoNelBlocco`), **`29-verticale`** (radici come argomenti). `02`, `12`, `14` obsoleti.
+- `scripts/` (`node --experimental-strip-types quality/scripts/X.mts` dalla radice di una copia): `safety-core` **v17**, `01`, `03`-`11`, `13` v2, `15`-`17`, `18` (riferimento B18 + R23), `19-figure`, `20-ritest-r16.mjs` e `23-r9c-browser.mjs` (browser, `node`), `21-r17`, `22-r9c`, `24-r20-r21` (radici come argomenti), `25-r9b-r9c-b18`, `26-t37-t38-t39`, `27-l42-selettore` (B e C solo sulla composizione vecchia), `28-b20-peso` (da aggiornare: `gradinoNelBlocco`), **`29-verticale`**, **`30-b21-a20-t49`** (radici come argomenti). `02`, `12`, `14` obsoleti.
 
 ## Prossimo giro
-Correzioni di B21 e A20 (e M25) su un commit nuovo: `29` + nucleo; D-Q4/D-Q5 di Alessio; domande 1-6 del rapporto del 2026-11-23.
+D-Q4/D-Q5 di Alessio; domande del rapporto del 2026-11-23 e della coda b (stato reale dell'hollow, L55); L56, L57.
 Prima: B20 (b), L47, L46 (designer); L48 (sessione principale); L44 (designer), L45/L35 (media lead), positivo di 21.14.
 Browser su `644bd8c`/`9d7b20f` (`23`, R9b, «Lascia com'è», L41) e scheda L15/`TenutaConTetto`. M16. Migrazione Firestore,
 `23` fase D, 14.14 Firestore, L26.2s, 20.8, 21.2-21.7, 21.12: NON COPERTI. L30-L32, L40, L41, M3, L27-L29.
