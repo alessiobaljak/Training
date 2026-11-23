@@ -1,6 +1,6 @@
 # release-gate INDEX
-Ultimo rilascio: 2026-11-22, b287d19 (S, icona ingranaggio). Prod 9b2f777.
-Esito: GO per regressioni; nucleo v17 4 PASS, 2 FALLITI (3, 6), 2 NON COPERTI (1, 8); verify (986), smoke (5m57), offline (39 s) verdi. Rapporto reports/2026-11-22-relI-b287d19.md. Clic sul pulsante NON TESTATO in browser (solo statico).
+Ultimo rilascio: 2026-11-23, f3e7913 (L, verticale). Prod b287d19. Esito: NO-GO formale (nucleo v17 2/4/2: 2b e 4i nuovi, D-Q4 aperta); regressioni nessuna: verify 1030, smoke 8m05, offline 35 s verdi. Rapporto reports/2026-11-23-verticale-f3e7913.md. Persone fittizie, UAT, rollback NON eseguiti.
+Precedente: 2026-11-22, b287d19 (S): GO per regressioni; nucleo v17 4/2/2.
 - 2026-11-21e: L42/B20 in browser, persone fittizie, UAT, rollback Vercel NON eseguiti.
 - 2026-11-21d: persone fittizie, UAT, rollback Vercel (solo per lettura) NON eseguiti. Aperti L42, L44, L45.
 - 2026-11-21c: persone fittizie, UAT, rollback Vercel, giro di test con proposte, Lascia com'è, Applica con zavorra NON eseguiti in browser da me.
