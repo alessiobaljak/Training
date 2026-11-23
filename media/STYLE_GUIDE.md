@@ -7,10 +7,10 @@ tecnica. Vale per tutte le immagini, da qualunque fonte vengano.
 
 | | RepDB | figure schematiche | foto generate da testo (dal 2026-11-21) |
 |---|---|---|---|
-| cosa | 85 `.webp` (2026-11-21), 26 esercizi + 35 gradini | 174 `.svg`, 72 esercizi + 102 gradini | nessuna ancora; pilota di 4 esercizi |
+| cosa | 81 `.webp` (2026-11-23), 25 esercizi; conti in COVERAGE §1 | 174 `.svg`, 72 esercizi + 102 gradini | nessuna ancora; pilota di 4 esercizi + atleta di riferimento |
 | aspetto | colore, personaggio umano, fondo azzurro | linea monocromatica, fondo trasparente | §8, definito da zero |
 | tela | 512×512 (quadrata) | 210×110 (due riquadri da 100 + 10 di stacco) | 768×768 per fotogramma (§8.6) |
-| origine | acquistate, generate con AI da RepDB | codice parametrico, deterministico | Qwen-Image da solo testo, approvate da Alessio (LICENSING §3) |
+| origine | acquistate, generate con AI da RepDB | codice parametrico, deterministico | Gemini 3 Pro Image da testo (dal 2026-11-23), approvate da Alessio (LICENSING §3.6) |
 
 Alessio ha rifiutato le figure schematiche («non voglio gli omini»,
 2026-11-21): restano solo dove non c'è altro, finché non arriva la foto
@@ -164,11 +164,12 @@ scriverlo, e nessuna è descritta qui (LICENSING §3.3, C1–C2). Valgono §1
   regola 3). **Uno** per isometrie e tenute. **Tre no**: affiancati sul
   telefono sarebbero larghi 110 px. Dove si sbaglia il punto medio (swing) i
   due fotogrammi sono i due estremi, e il punto medio sta nei cue.
-- **Stessa persona** nei due: stesso volto, vestiti, luce, macchina, scala,
-  fondale. Si ottiene nell'ordine: **T2** dittico (un prompt, due pannelli,
-  si taglia a metà: solo testo, la persona è una per costruzione); poi **E**
-  (fotogramma 2 modificato dal fotogramma 1), solo se Alessio lo ammette
-  (LICENSING §3.4). Due prompt separati con lo stesso seme non bastano.
+- **Stessa persona** nei due e in tutta la libreria: stesso volto, vestiti,
+  luce, macchina, scala, fondale. Con Gemini (dal 2026-11-23, LICENSING §3.4):
+  **A** atleta di riferimento, una volta → **F1** fotogramma 1 da testo + A →
+  **E** fotogramma 2 come modifica di F1 (+ A). Ogni fotogramma è una
+  richiesta sua, con il suo punto di vista scritto: nel dittico Qwen il
+  pannello sinistro usciva frontale. Il dittico non si usa più.
 
 ### 8.6 File
 - **WebP** con perdita, sRGB, senza trasparenza: `cwebp -q 80 -m 6
@@ -179,10 +180,12 @@ scriverlo, e nessuna è descritta qui (LICENSING §3.3, C1–C2). Valgono §1
   quadrato tiene ferma l'altezza del contenitore fra un esercizio e l'altro.
 - **Peso**: massimo **60 KB** per file (obiettivo 35–50), 120 KB per
   esercizio. Oltre: si scende di qualità fino a 70, non di misura.
-- **Dal grezzo al file**: T1 si genera 1328×1328 e si riduce. T2 si genera
-  1664×928, si taglia a metà (832×928), da ogni metà un quadrato 832×832
-  con la figura intera, poi 768 (Lanczos). Nessun ritocco, nessun altro
-  modello (C6).
+- **Dal grezzo al file**: Gemini restituisce PNG 1024×1024 (`aspect_ratio`
+  `1:1`, `image_size` `1K`); si riduce a 768 con Lanczos e si comprime:
+  `sharp(png).resize(768, 768, {kernel: 'lanczos3'}).webp({quality: 80,
+  effort: 6})` oppure `cwebp -q 80 -m 6 -metadata none -resize 768 768`.
+  Nessun taglio, nessun ritocco, nessun altro modello (C6). Il PNG grezzo
+  resta fuori dal repo con il suo sha256 (G-C3).
 - **Cartella e nomi**: `src/assets/exercises-ai/<chiave>-1.webp` e
   `<chiave>-2.webp`; foto singola: solo `-1`. `<chiave>` = slug di esercizio o
   di gradino, come in `exercise-art.ts`. La fase (partenza, picco, fondo) sta
@@ -190,46 +193,53 @@ scriverlo, e nessuna è descritta qui (LICENSING §3.3, C1–C2). Valgono §1
   licenza, credito e test del termine 3 sono diversi.
 - **Prompt eseguito e parametri**: `media/prompts/<chiave>.md` (C3).
 
-### 8.7 Modello di prompt (in inglese)
+### 8.7 Modello di prompt (in inglese) — Gemini, dal 2026-11-23
 I blocchi in maiuscolo sono **fissi**: sono lo stile, non si toccano per
-esercizio. I `{segnaposto}` vengono dalla scheda del designer (tabella 8.8).
-Totale **≤ 360 parole** (i blocchi fissi e T2 ne usano circa 240): `diffusers` taglia il prompt a 512 token per
-default (`max_sequence_length`; in locale si alza a 1024, la Space ufficiale
-non lo espone). Un prompt tagliato perde la fine, cioè lo stile.
+esercizio. I `{segnaposto}` vengono dalla scheda del designer (8.8). Gemini
+non ha un prompt negativo separato: quello che non deve comparire si scrive
+in positivo (blocco `CLEAN`, «semantic negative prompts» della guida) più
+una riga breve `AVOID` per gli errori di tecnica. Il limite di 65 536 token
+d'ingresso non pesa; restare sotto le **400 parole** tiene il prompt a fuoco.
+Ogni richiesta: `aspect_ratio` `1:1`, `image_size` `1K`, solo immagine in
+uscita, *grounding* spento. Le versioni per Qwen-Image (T1, T2, E, negativo)
+sono in ARCHIVE.md.
 
 ```
+PURPOSE: an instructional photo for the exercise guide of a fitness app, viewed small on a phone; the body position and the equipment must be technically exact.
 ATHLETE: a man in his mid-thirties, athletic but realistic build, not a bodybuilder, short dark-brown hair, clean-shaven, no tattoos or jewellery, calm focused expression, not looking at the camera.
-CLOTHING: fitted plain deep-blue short-sleeved T-shirt, fitted plain medium-grey shorts ending above the knee, low white socks, plain black training shoes with white soles; no logos, prints, stripes or text on anything.
-STUDIO: seamless light warm-grey backdrop, floor and wall the same colour, nothing else in the scene but the listed equipment; soft even light from the front, natural colours, soft contact shadows where body and equipment touch the floor.
+CLOTHING: fitted plain deep-blue short-sleeved T-shirt, fitted plain medium-grey shorts ending above the knee, low white socks, plain black training shoes with white soles.
+STUDIO: seamless light warm-grey backdrop, floor and wall the same colour, nothing else in the scene but the listed equipment; no lights, stands or studio gear in view; soft even light from the front, natural colours, soft contact shadows where body and equipment touch the floor.
 CAMERA: realistic photograph, {CAM_EN}, 50 mm lens from about four metres, whole body and equipment inside the frame with a margin on every side, all in sharp focus.
 ANATOMY: correct anatomy, two arms, two legs, five fingers on each hand wrapping naturally around what they hold, joints bending only in their natural direction, realistic proportions.
+CLEAN: every surface of clothing, shoes and equipment is plain and completely unmarked; the image contains no text, letters, numbers, arrows, logos, watermarks, borders or other people.
 ```
 
-**T2 — due fotogrammi**, dittico 16:9 (1664×928):
+**A — atleta di riferimento** (una volta per la libreria, solo testo;
+approvata da Alessio; file e richiesta in `media/prompts/atleta.md`):
 ```
-A realistic studio photograph of two side-by-side panels of equal width showing the same man in two positions of one {EXERCISE_EN}. One continuous backdrop, no line between the panels; same face, hair, build, clothing, light, camera and scale in both; he is centred in each panel and nothing crosses the middle.
-LEFT PANEL, {PHASE_1_EN}: {POSE_1} Clearly visible: {READ_1}.
-RIGHT PANEL, {PHASE_2_EN}: {POSE_2} Clearly visible: {READ_2}.
+Create one realistic studio photograph: the reference portrait of the athlete who will appear in every exercise photo of the app. He stands relaxed, three-quarter view, arms by his sides, whole body visible.
+[PURPOSE] [ATHLETE] [CLOTHING] [STUDIO] [CAMERA con «camera level with his hips»] [ANATOMY] [CLEAN]
+```
+
+**F1 — fotogramma 1, o foto unica** (ingresso: A):
+```
+The attached image shows the athlete: keep exactly his face, hair, build and clothing.
+Create one realistic studio photograph of him in the {PHASE_1_EN} of one {EXERCISE_EN}: {POSE_1} Clearly visible: {READ_1}.
 EQUIPMENT: {EQUIPMENT_EN}
 VIEW: {VIEW_EN}{SIDE_EN}.
-[ATHLETE] [CLOTHING] [STUDIO] [CAMERA] [ANATOMY]
+[PURPOSE] [STUDIO] [CAMERA] [ANATOMY] [CLEAN]
+AVOID in the technique: {MUST_NOT}.
 ```
-**T1 — fotogramma unico**, 1:1 (1328×1328):
+**E — fotogramma 2** (ingressi: F1 come immagine da modificare, A come
+riferimento della persona):
 ```
-A realistic studio photograph of one man holding the {PHASE_1_EN} of one {EXERCISE_EN}: {POSE_1} Clearly visible: {READ_1}.
-EQUIPMENT: {EQUIPMENT_EN}
-VIEW: {VIEW_EN}{SIDE_EN}.
-[ATHLETE] [CLOTHING] [STUDIO] [CAMERA] [ANATOMY]
+Edit the first attached image. Keep exactly the same man (he is the athlete in the second image), clothing, equipment, backdrop, light, camera position, framing and scale. Change only his body position to the {PHASE_2_EN} of the {EXERCISE_EN}: {POSE_2} Clearly visible: {READ_2}.
+VIEW: {VIEW_EN}{SIDE_EN}, unchanged.
+[ANATOMY] [CLEAN]
+AVOID in the technique: {MUST_NOT_2}.
 ```
-**E — fotogramma 2 dal fotogramma 1** (solo se ammesso), Qwen-Image-Edit-2511:
-```
-Keep exactly the same man, face, hair, clothing, equipment, backdrop, light, camera position and scale. Change only his position to the {PHASE_2_EN} of the {EXERCISE_EN}: {POSE_2} Clearly visible: {READ_2}. [ANATOMY]
-```
-**Negativo** (Qwen-Image in locale: `true_cfg_scale` 4,0, 50 passi; la Space
-ufficiale lo fissa a «text, watermark, copyright, blurry, low resolution»):
-```
-text, letters, numbers, watermark, logo, brand, label, caption, arrow, diagram, border, divider line, gym, mirror, window, other people, extra arms, extra legs, extra fingers, missing fingers, fused fingers, deformed hands, twisted wrist, backwards knee, hyperextended elbow, cropped head, cropped hands, cropped feet, motion blur, blurred background, cartoon, illustration, 3D render, plastic skin, dramatic lighting, tattoo, jewellery, headphones, watch, {MUST_NOT}
-```
+Se Alessio non ammette A (§3.4), F1 si fa da solo testo con tutti i blocchi
+fissi e la prima riga tolta; E resta uguale senza la seconda immagine.
 
 ### 8.8 Segnaposto: da dove si prendono
 | segnaposto | dalla scheda | come si scrive |
@@ -238,7 +248,7 @@ text, letters, numbers, watermark, logo, brand, label, caption, arrow, diagram, 
 | `{PHASE_n_EN}` | `frames[n]` fase | partenza → *starting position*; picco → *top position*; fondo → *bottom position*; appoggio → *support position* |
 | `{POSE_n}` | `frames[n]`, `execution`, `cues` | ≤ 30 parole, articolazione per articolazione dal basso: piedi, ginocchia, anche, colonna, spalle e scapole, gomiti, mani e presa, testa e sguardo. **Solo la ripetizione valida**, mai l'errore. Chiude con un punto |
 | `{READ_n}` | `frames[n]` «cosa deve essere leggibile» | 2–4 fatti visibili, affermativi, ≤ 15 parole: «the lower back stays flat» |
-| `{MUST_NOT}` | `frames[n]` «cosa non deve comparire» + errore tipico dei cue | parole chiave per il negativo: «rounded lower back, squatting» |
+| `{MUST_NOT}`, `{MUST_NOT_2}` | `frames[n]` «cosa non deve comparire» + errore tipico dei cue | riga `AVOID`, al massimo 5 voci: «rounded lower back, squatting». La forma giusta va comunque detta in positivo in `{POSE_n}` |
 | `{EQUIPMENT_EN}` | `equipment` | dal dizionario 8.9, testo fisso |
 | `{VIEW_EN}` | `frames[n]` punto di vista | laterale → *strict side view, camera at 90 degrees to the direction he faces*; tre quarti → *three-quarter front view, camera at 45 degrees*; frontale → *front view*; posteriore → *rear view* |
 | `{SIDE_EN}` | lato che lavora | *, his left side towards the camera* in laterale e tre quarti, anche se l'esercizio è simmetrico; vuoto in frontale e posteriore |
@@ -252,7 +262,7 @@ chiede al designer.
 ### 8.9 Dizionario dell'attrezzo (`{EQUIPMENT_EN}`)
 | `equipment` | testo fisso |
 |---|---|
-| `kettlebell` | *one {KG} kg cast-iron kettlebell, matte black, plain, with a single smooth handle, no markings.* |
+| `kettlebell` | *one {KG} kg cast-iron kettlebell, matte black, with a single smooth handle and a completely smooth, unmarked body.* |
 | `corda-battaglia` | *one heavy black battle rope looped around a distant anchor, one end in each hand, both halves lying parallel on the floor and leaving the frame.* |
 | `anelli` | *two plain wooden gymnastic rings on black straps hanging from a bar above, both straps visible up to the bar.* |
 | `trx` | *an all-black nylon suspension trainer with two plain black handles, hanging from one anchor point above, both straps visible up to the anchor, no logos.* |

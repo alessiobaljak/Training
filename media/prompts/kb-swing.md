@@ -1,4 +1,45 @@
-# kb-swing — prompt, fonte 3 (pilota del 2026-11-21)
+# kb-swing — richieste per Gemini, fonte 3 (pilota)
+
+**Stato: pronto per l'esecuzione** dal 2026-11-23, testo riempito dalla
+scheda del designer 5.1 (`training/reports/2026-11-21-training-anelli-figure.md`),
+tradotto in inglese dal media lead. Stile fisso: STYLE_GUIDE §8.7. Nessuna
+immagine RepDB guardata o descritta (C1–C2). Ingresso A = atleta di
+riferimento (`media/prompts/atleta.md`): se Alessio non lo ammette, F1 si
+manda senza la prima riga, senza immagine e **con i blocchi `ATHLETE` e
+`CLOTHING`** di STYLE_GUIDE §8.7; in E si toglie la parentesi sull'atleta.
+
+| parametro | valore |
+|---|---|
+| modello | `gemini-3-pro-image` (**mai** `-preview`, ritirato) — LICENSING §3.6 |
+| richiesta | `aspect_ratio` `1:1`, `image_size` `1K` (1024×1024), solo immagine, *grounding* spento |
+| ingressi | F1: A · E: F1 (da modificare) + A — sha256 di ciascuno nella riga |
+| fotogrammi | F1 = **caricamento** (fotogramma 2 della scheda), E = **picco** (fotogramma 3). La scheda ne vuole 3; la «partenza da terra» si aggiunge con un secondo E da F1 se si decide per 3 (STYLE_GUIDE §8.5: affiancati sarebbero 110 px) |
+| tentativi | fino a 3 per richiesta, tutti registrati e guardati |
+| parole | F1 384 · E 224 |
+
+## F1 — fotogramma 1
+```
+The attached image shows the athlete: keep exactly his face, hair, build and clothing.
+Create one realistic studio photograph of him at the bottom of the backswing of one two-handed kettlebell swing: feet slightly wider than shoulder width, toes turned out a little, heels down; hips pushed back behind the heels, shins almost vertical, knees bent only slightly; back flat from pelvis to head, head in line with the back, eyes on the floor two metres ahead; straight arms, both hands close together on the handle with an overhand grip, forearms against the inner thighs; the kettlebell swung back between his thighs, behind the line of the knees, the handle above knee height and close to the groin, the bottom of the bell facing backwards. Clearly visible: a hip hinge, not a squat; the handle high between the thighs; a flat back.
+EQUIPMENT: one 20 kg cast-iron kettlebell, matte black, with a single smooth handle and a completely smooth, unmarked body, about as wide as his thigh.
+VIEW: strict side view (profile), camera at 90 degrees to the direction he faces, his left side towards the camera, so he faces the left side of the image.
+PURPOSE: an instructional photo for the exercise guide of a fitness app, viewed small on a phone; the body position and the equipment must be technically exact. STUDIO: seamless light warm-grey backdrop, floor and wall the same colour, nothing else in the scene but the listed equipment; no lights, stands or studio gear in view; soft even light from the front, natural colours, soft contact shadows where body and equipment touch the floor. CAMERA: realistic photograph, camera level with his hips, 50 mm lens from about four metres, whole body and equipment inside the frame with a margin on every side, all in sharp focus. ANATOMY: correct anatomy, two arms, two legs, five fingers on each hand wrapping naturally around what they hold, joints bending only in their natural direction, realistic proportions. CLEAN: every surface of clothing, shoes and equipment is plain and completely unmarked; the image contains no text, letters, numbers, arrows, logos, watermarks, borders or other people.
+AVOID in the technique: a squat with the knees forward, a rounded or arched back, heels lifted, the bell low near the floor or between the ankles, bent arms.
+```
+
+## E — fotogramma 2, modifica di F1
+```
+Edit the first attached image. Keep exactly the same man (he is the athlete in the second image), clothing, equipment, backdrop, light, camera position, framing and scale. Change only his body position to the top of the same kettlebell swing: standing tall like a standing plank, ankles, hips and shoulders on one vertical line, knees straight, glutes squeezed, ribs down, no backward lean, feet flat; shoulders low, eyes forward; straight arms in front of him between horizontal and 20 degrees below, both hands on the handle; the kettlebell at chest height in line with the arms, the bottom of the bell facing forwards. Clearly visible: the body in one straight vertical line; the kettlebell at chest height, not higher.
+VIEW: strict side view (profile), camera at 90 degrees to the direction he faces, his left side towards the camera, so he faces the left side of the image, unchanged.
+ANATOMY: correct anatomy, two arms, two legs, five fingers on each hand wrapping naturally around what they hold, joints bending only in their natural direction, realistic proportions. CLEAN: every surface of clothing, shoes and equipment is plain and completely unmarked; the image contains no text, letters, numbers, arrows, logos, watermarks, borders or other people.
+AVOID in the technique: the kettlebell above the shoulders or overhead, leaning back, an arched lower back, bent arms, shrugged shoulders.
+```
+
+## Esecuzioni Gemini
+| data | richiesta | modelVersion · responseId | ingressi (sha256, primi 12) | grezzo (sha256, primi 12) | esito G0–G11 | file |
+|---|---|---|---|---|---|---|
+
+## Storico: prova con Qwen-Image (2026-11-21, non più in uso)
 
 **Stato: bozza.** I segnaposto `{POSE_n}`, `{READ_n}`, `{MUST_NOT}` si
 riempiono dalla scheda del designer (EXERCISE_SCHEMA `frames`); la tabella
@@ -13,7 +54,7 @@ Nessuna immagine RepDB è stata guardata o descritta per scriverlo (C1–C2).
 | semi del pilota | 11, 22, 33, 44 (tutti e quattro, tutti guardati) |
 | servizio | Space `mcp-tools/Qwen-Image` @ `bce5b19` (LICENSING §3.5): passare sempre `seed`, `randomize_seed=False`, il negativo qui sotto, `guidance_scale=4.0`, `num_inference_steps=50` (default 30), `aspect_ratio` |
 
-## Proposte del media lead (vale la scheda del designer)
+### Proposte del media lead (vale la scheda del designer)
 | cosa | proposta |
 |---|---|
 | `{KG}` | 12 o 20 (Alessio ha 8, 12, 20): sceglie il designer |
@@ -24,7 +65,7 @@ Nessuna immagine RepDB è stata guardata o descritta per scriverlo (C1–C2).
 | `{READ_2}` | «body in one straight line like a standing plank; kettlebell at chest height, not higher» |
 | `{MUST_NOT}` | «squatting, rounded back, arched lower back, leaning back, kettlebell above the head, bent arms» |
 
-## Prompt (inglese — il testo eseguito va copiato qui, identico)
+### Prompt (inglese — il testo eseguito va copiato qui, identico)
 ```
 A realistic studio photograph of two side-by-side panels of equal width showing the same man in two positions of one kettlebell swing. One continuous backdrop, no line between the panels; same face, hair, build, clothing, light, camera and scale in both; he is centred in each panel and nothing crosses the middle.
 LEFT PANEL, bottom position of the backswing: {POSE_1} Clearly visible: {READ_1}.
@@ -34,12 +75,12 @@ VIEW: strict side view, camera at 90 degrees to the direction he faces, his left
 ATHLETE: a man in his mid-thirties, athletic but realistic build, not a bodybuilder, short dark-brown hair, clean-shaven, no tattoos or jewellery, calm focused expression, not looking at the camera. CLOTHING: fitted plain deep-blue short-sleeved T-shirt, fitted plain medium-grey shorts ending above the knee, low white socks, plain black training shoes with white soles; no logos, prints, stripes or text on anything. STUDIO: seamless light warm-grey backdrop, floor and wall the same colour, nothing else in the scene but the listed equipment; soft even light from the front, natural colours, soft contact shadows where body and equipment touch the floor. CAMERA: realistic photograph, camera level with his hips, 50 mm lens from about four metres, whole body and equipment inside the frame with a margin on every side, all in sharp focus. ANATOMY: correct anatomy, two arms, two legs, five fingers on each hand wrapping naturally around what they hold, joints bending only in their natural direction, realistic proportions.
 ```
 
-## Negativo
+### Negativo
 ```
 text, letters, numbers, watermark, logo, brand, label, caption, arrow, diagram, border, divider line, gym, mirror, window, other people, extra arms, extra legs, extra fingers, missing fingers, fused fingers, deformed hands, twisted wrist, backwards knee, hyperextended elbow, cropped head, cropped hands, cropped feet, motion blur, blurred background, cartoon, illustration, 3D render, plastic skin, dramatic lighting, tattoo, jewellery, headphones, watch, {MUST_NOT}
 ```
 
-## Esecuzioni
+### Esecuzioni
 | data | Space@sha · modello@sha | seme · passi · guidance (stampati) | esito G0–G11 | file |
 |---|---|---|---|---|
 | 2026-11-21 | `mcp-tools/Qwen-Image`@`bce5b19` · `Qwen/Qwen-Image`@`75e0b4b` | 11 · 50 · 4,0 (true CFG), 16:9 → 1664×928 | **scartata** in prima lettura della sessione principale (checklist G0–G11 non eseguita): pannello sinistro **frontale** e in squat, campana bassa; stativo da studio a destra; riga bianca fra i pannelli; segni sulla campana. Pannello destro (picco, di lato) corretto | grezzo fuori dal repo (S4) |

@@ -6,15 +6,15 @@ Numeri contati sul repo, non stimati.
 ## 1. Conti
 | | quante | note |
 |---|---|---|
-| esercizi in anagrafica | **72** | erano 56: +16 con il commit `f63c9f1` |
-| esercizi con figura schematica | 72 | una per slug, nessuna mancante |
+| esercizi in anagrafica | **73** | +1 il 2026-11-23: `oscillazioni-polsi` (T-43, `8b5f9b9`) |
+| esercizi con figura schematica | 73 | una per slug, nessuna mancante |
 | esercizi con foto RepDB | **25** | erano 32: 6 voci tolte il 2026-11-21 (R11); `rematore-inverso-trx` rimappato a `trx-row`, poi senza foto da `db2544e` (T-37, anelli) |
-| esercizi che vedono **solo** la figura generata | **38** | più **9 senza nessuna immagine** (`FIGURE_SENZA_IMMAGINE`) |
-| gradini nelle scale | 102 | 34 con foto, 55 con la sola figura, 13 senza nessuna immagine (`horizontal-pull-l1` da `db2544e`). **Da togliere ancora: `horizontal-pull-l2`, `l4`, `l5`, `l6`** (rig TRX, rapporto 2026-11-21-media-anelli) → 51 e 17 |
+| esercizi che vedono **solo** la figura generata | **38** | più **10 senza nessuna immagine** (`FIGURE_SENZA_IMMAGINE`; +`oscillazioni-polsi` il 2026-11-23) |
+| gradini nelle scale | 102 | 34 con foto, 50 con la sola figura, **18 senza immagine**: `horizontal-pull-l2`, `l4`, `l5`, `l6` da `9d7b20f`; `handstand-l1` da `8b5f9b9` (T-48: era la posa del pike push-up; il gradino 1 è «Verticale a L, piedi al muro») |
 | file RepDB nel repo | **81** | erano 91: 6 file tolti perché senza usi (termine 3), poi `trx-row` e `inverted-row` in `db2544e`; tutti gli 81 usati |
-| file SVG nel repo | **174** | 72 esercizi + 102 gradini |
-| registrate in LIBRARY.md | 309 | 174 figure + 135 righe RepDB (+2 `trx-row` per `rematore-inverso-trx`) |
-| stato in LIBRARY.md | 25 verificate · 40 da rifare · 196 da verificare · **48 ritirate** | zero approvate; le 48 ritirate sono immagini che l'app non mostra più (R12) |
+| file SVG nel repo | **175** | 73 esercizi + 102 gradini |
+| registrate in LIBRARY.md | 310 | 175 figure + 135 righe RepDB |
+| stato in LIBRARY.md | 25 verificate · 35 da rifare · 196 da verificare · **54 ritirate** | zero approvate; le 54 ritirate sono immagini che l'app non mostra (R12), allineate a `8b5f9b9` |
 | con freccia dentro l'immagine | **0** | erano 10 (non 11: `curl-panca-inclinata` era un falso positivo), §4.1 chiusa |
 | con difetto anatomico **misurato** (GENERATOR_SPEC §4.2, E1–E3) | **14** | 7 esercizi + 7 gradini; più 3 figure giuste a cui manca solo `sh` |
 | con un segmento sotto l'80% del suo omologo | 120 su 174 | segnale da guardare, non scarto (§4.25) |
@@ -63,6 +63,7 @@ specifiche §4.3, §4.4, §4.5, §4.17 e §4.19 hanno il testo in `ARCHIVE.md`.
 | `hang-l1` = `l2` = `l3` = `l4` = `l5` = `l6` (2026-11-21) | **non suo** per 5 su 6: piedi a terra (l1), trave a pinza (l3), una mano (l4–l6), asciugamano (l6). Solo `hang-l2` è giusto, e in app vince la foto |
 | `single-leg-squat-l4` = `l5` (2026-11-21) | **non suo** per lo shrimp: manca la mano che tiene il piede dietro |
 | `hollow-hold` = `core-l1` = `core-l2` = `core-l3` (2026-11-18) | **non suo** per `core-l1` (plank sugli avambracci) e `core-l2` (ginocchia piegate; senza foto, si vede in app); legittimo per `core-l3`. Tutti e quattro sospesi sopra il pavimento (R10) → §4.27 |
+| `oscillazioni-polsi` = `mobilita-anche-torace-spalle` (2026-11-23) | **non suo**: archetipo generico `mobility`, nessuna quadrupedia, polsi invisibili. Nascosta da `8b5f9b9`: giusto così (R1) |
 
 **Censimento del 2026-11-12**: i gruppi identici in `src/assets/exercises/`
 sono **quattro** (erano sei): rollout, diamond, trazioni, corsa. Nella famiglia
@@ -109,8 +110,12 @@ come storia; la colonna «esito» dice cosa è stato fatto.
   squat, dove è il punto intermedio a essere sbagliato (STYLE_GUIDE §3).
 
 ## 6. Fonte 3 — foto generate da testo (dal 2026-11-21)
-**Da coprire per primi: i 33 esercizi delle 4 sedute attive senza foto**
-(contati su `CIRCUIT_SESSIONS` e `REPDB_ART`, 39 esercizi distinti, 6 con foto; il 33° è
+**Da coprire per primi: i 34 esercizi delle 4 sedute attive senza foto**
+(a `8b5f9b9`: 40 distinti nei blocchi, 6 con foto; il 34° è `verticale-al-muro`,
+H1 della Seduta 3, che parte dal gradino 1 `handstand-l1`, oggi senza
+immagine). Fuori dai blocchi, nel riscaldamento della Seduta 3:
+`oscillazioni-polsi`*. Le 33 voci del 2026-11-21
+(contate su `CIRCUIT_SESSIONS` e `REPDB_ART`, 39 esercizi distinti, 6 con foto; il 33° è
 `rematore-inverso-trx`*, senza foto da `db2544e`, scheda §5.5 del designer):
 `bulgarian-split-squat`, `curl-martello-manubri`, `estensione-tricipiti-sopra-testa`*,
 `suitcase-carry`, `kb-swing`, `corda-battaglia-onde-alternate`, `step-rapidi-box`,
@@ -125,9 +130,11 @@ come storia; la colonna «esito» dice cosa è stato fatto.
 (* oggi senza nessuna immagine.) Ai 32 si aggiungono i gradini senza foto
 che le sedute raggiungono, da contare quando il designer chiude T-34.
 
-**Pilota**: `kb-swing` (T2), `corda-battaglia-slam` (T2), `apertura-anche`
-(T1), `respirazione-360` (T1). Prompt in `media/prompts/`, in bozza finché
-il designer non scrive `frames`. Nessun file generato.
+**Pilota** (dal 2026-11-23 con Gemini 3 Pro Image, LICENSING §3.6): atleta
+di riferimento A, poi `kb-swing` (F1 + E), `corda-battaglia-slam` (F1 + E),
+`apertura-anche` (F1 + E), `respirazione-360` (F1). Richieste pronte in
+`media/prompts/`, riempite dalle schede 5.1–5.4 del designer. Nessun file
+nella libreria: le due prove Qwen dello swing (2026-11-21) sono scartate.
 
 **Catalogo RepDB per i 32: NON COPERTO.** Il catalogo completo non è
 consultabile nel repo (ci sono solo gli 85 file che l'app usa) e non si è

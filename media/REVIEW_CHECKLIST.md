@@ -87,7 +87,7 @@ esercizio** (nessun confronto affiancato: LICENSING §3.3, C2).
 
 | # | punto | cosa guardo |
 |---|---|---|
-| G0 | Provenienza | riga in LIBRARY.md con modello@sha, seme, data; `media/prompts/<chiave>.md` uguale al prompt eseguito; nel prompt nessun rimando a RepDB (cerca `repdb`, `library`, `existing`, `same style`, `blue`, nomi di file); servizio registrato e «Prompt Enhance» spento (C3–C5); per E, ingresso = fotogramma 1 registrato e verificato |
+| G0 | Provenienza | riga in LIBRARY.md con modello, data e (Gemini) `modelVersion`, `responseId`, sha256 del grezzo; `media/prompts/<chiave>.md` uguale alla richiesta eseguita; nel prompt nessun rimando a RepDB (cerca `repdb`, `library`, `existing`, `same style`, `blue`, nomi di file); ingressi solo A e F1, con sha256 che coincide; *grounding* spento; modello mai `-preview` (LICENSING §3.6) |
 | G1 | Corrispondenza | stesso esercizio, fase giusta in ogni fotogramma, ordine partenza → arrivo; contro nome, cue, `frames` e `variantNote` del blocco (R11) |
 | G2 | Posizione | ogni voce «leggibile» di `frames[n]` si vede; ripetizione valida, non l'errore tipico; colonna, ginocchia-piedi, spalle e scapole, presa e larghezza della presa come nei cue; gli appoggi toccano davvero (ombra di contatto) |
 | G3 | Mani e dita | cinque dita per mano, nessuna fusa, doppia o mancante; le dita avvolgono la maniglia, non la attraversano; pollice dal lato giusto; polso diritto se la scheda non dice altro. **Si ingrandisce sempre**, sulle mani |

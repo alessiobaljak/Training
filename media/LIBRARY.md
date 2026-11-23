@@ -14,12 +14,15 @@ con `node --experimental-strip-types media/scripts/library-drift.mts` (R12).
 
 **Righe `generata AI`** (fonte 3, LICENSING.md §3; formato in STYLE_GUIDE.md §8):
 - `fonte` = `generata AI`; `fotogramma` = `1 partenza` · `2 arrivo` · `unica`.
-- colonna `archetipo · modello e seme` = `qwen-image@75e0b4b · seme 1234 · T2`
-  (T1 = foto singola, T2 = dittico da un prompt, E = secondo fotogramma
-  modificato dal primo, con `qwen-image-edit-2511@6f3ccc0`).
+- colonna `archetipo · modello e seme` = `gemini-3-pro-image · <modelVersion>
+  · resp <primi 8 di responseId> · F1+A` (dal 2026-11-23; F1 = fotogramma 1 o
+  foto unica, E = fotogramma 2 modificato da F1, +A = con l'atleta di
+  riferimento). Gemini non ha seme: la riproducibilità è il PNG grezzo con il
+  suo sha256 (LICENSING §3.6, G-C3). Per Qwen-Image (non più in uso):
+  `qwen-image@75e0b4b · seme 11 · T2`.
 - `data` = giorno della generazione; `motivo / nota` = file del prompt in
-  `media/prompts/`, servizio usato (locale o Space con il suo sha), ingresso
-  per E (il file del fotogramma 1), semi scartati.
+  `media/prompts/`, servizio usato, ingressi con sha256 (F1, A), sha256 del
+  grezzo, tentativi scartati.
 - Si entra in `da verificare` quando il file esiste; `approvata` la scrive
   solo Alessio, mai su un'immagine che non ha visto.
 
@@ -89,11 +92,11 @@ con `node --experimental-strip-types media/scripts/library-drift.mts` (R12).
 | vertical-pull-l5 | inizio+fine | generata | `hang-pull` | da verificare | src/assets/steps/vertical-pull-l5.svg | 2026-11-08 |  |
 | vertical-pull-l6 | inizio+fine | generata | `hang-pull` | da verificare | src/assets/steps/vertical-pull-l6.svg | 2026-11-08 |  |
 | horizontal-pull-l1 | inizio+fine | generata | `row` | ritirata | src/assets/steps/horizontal-pull-l1.svg | 2026-11-21 | in app nessuna immagine da db2544e (T-37, `FIGURE_SENZA_IMMAGINE`): il file resta nel repo, l'app non lo mostra. Prima: T-37 (scala agli anelli), verifica del 2026-11-21 sul working tree: `row` disegna ancoraggio unico e cinghia unica, nessun anello (GENERATOR_SPEC: `row` = TRX); corpo a ~35° come l2, l3 e l5 (stesse coordinate): l'etichetta rigenerata dice «anelli a 60 gradi», il disegno mostra né anelli né 60°. Va in `FIGURE_SENZA_IMMAGINE` |
-| horizontal-pull-l2 | inizio+fine | generata | `row` | da rifare | src/assets/steps/horizontal-pull-l2.svg | 2026-11-21 | T-37 (scala agli anelli), verifica del 2026-11-21 sul working tree: `row` disegna ancoraggio unico e cinghia unica, nessun anello (GENERATOR_SPEC: `row` = TRX); corpo a ~35° (scheda: 45° ± 5), identico a l1 e l3. Va in `FIGURE_SENZA_IMMAGINE` |
+| horizontal-pull-l2 | inizio+fine | generata | `row` | ritirata | src/assets/steps/horizontal-pull-l2.svg | 2026-11-23 | in app nessuna immagine da 9d7b20f (`FIGURE_SENZA_IMMAGINE`, T-37: la scala è agli anelli): il file resta nel repo, l'app non lo mostra. Prima: T-37 (scala agli anelli), verifica del 2026-11-21 sul working tree: `row` disegna ancoraggio unico e cinghia unica, nessun anello (GENERATOR_SPEC: `row` = TRX); corpo a ~35° (scheda: 45° ± 5), identico a l1 e l3. Va in `FIGURE_SENZA_IMMAGINE` |
 | horizontal-pull-l3 | inizio+fine | generata | `row` | ritirata | src/assets/steps/horizontal-pull-l3.svg | 2026-11-21 | T-37 (2026-11-21): resta senza immagine anche agli anelli, stesso rig TRX e corpo a ~35° (il gradino è orizzontale); il motivo in `FIGURE_SENZA_IMMAGINE` va aggiornato. Prima: in app nessuna immagine da 50793fd (`FIGURE_SENZA_IMMAGINE`): il file resta nel repo, l'app non lo mostra. Prima: mai verificata |
-| horizontal-pull-l4 | inizio+fine | generata | `row` | da rifare | src/assets/steps/horizontal-pull-l4.svg | 2026-11-21 | T-37 (scala agli anelli), verifica del 2026-11-21 sul working tree: `row` disegna ancoraggio unico e cinghia unica, nessun anello (GENERATOR_SPEC: `row` = TRX); rialzo e corpo quasi orizzontale coerenti col gradino, l'attrezzo no. Va in `FIGURE_SENZA_IMMAGINE` |
-| horizontal-pull-l5 | inizio+fine | generata | `row` | da rifare | src/assets/steps/horizontal-pull-l5.svg | 2026-11-21 | T-37 (scala agli anelli), verifica del 2026-11-21 sul working tree: `row` disegna ancoraggio unico e cinghia unica, nessun anello (GENERATOR_SPEC: `row` = TRX); un braccio, corpo a ~35° come l1; la scheda del gradino (angolo) non c'è ancora. Va in `FIGURE_SENZA_IMMAGINE` |
-| horizontal-pull-l6 | inizio+fine | generata | `row` | da rifare | src/assets/steps/horizontal-pull-l6.svg | 2026-11-21 | T-37 (scala agli anelli), verifica del 2026-11-21 sul working tree: `row` disegna ancoraggio unico e cinghia unica, nessun anello (GENERATOR_SPEC: `row` = TRX); rialzo e un braccio coerenti, l'attrezzo no; scheda del gradino non ancora scritta. Va in `FIGURE_SENZA_IMMAGINE` |
+| horizontal-pull-l4 | inizio+fine | generata | `row` | ritirata | src/assets/steps/horizontal-pull-l4.svg | 2026-11-23 | in app nessuna immagine da 9d7b20f (`FIGURE_SENZA_IMMAGINE`, T-37: la scala è agli anelli): il file resta nel repo, l'app non lo mostra. Prima: T-37 (scala agli anelli), verifica del 2026-11-21 sul working tree: `row` disegna ancoraggio unico e cinghia unica, nessun anello (GENERATOR_SPEC: `row` = TRX); rialzo e corpo quasi orizzontale coerenti col gradino, l'attrezzo no. Va in `FIGURE_SENZA_IMMAGINE` |
+| horizontal-pull-l5 | inizio+fine | generata | `row` | ritirata | src/assets/steps/horizontal-pull-l5.svg | 2026-11-23 | in app nessuna immagine da 9d7b20f (`FIGURE_SENZA_IMMAGINE`, T-37: la scala è agli anelli): il file resta nel repo, l'app non lo mostra. Prima: T-37 (scala agli anelli), verifica del 2026-11-21 sul working tree: `row` disegna ancoraggio unico e cinghia unica, nessun anello (GENERATOR_SPEC: `row` = TRX); un braccio, corpo a ~35° come l1; la scheda del gradino (angolo) non c'è ancora. Va in `FIGURE_SENZA_IMMAGINE` |
+| horizontal-pull-l6 | inizio+fine | generata | `row` | ritirata | src/assets/steps/horizontal-pull-l6.svg | 2026-11-23 | in app nessuna immagine da 9d7b20f (`FIGURE_SENZA_IMMAGINE`, T-37: la scala è agli anelli): il file resta nel repo, l'app non lo mostra. Prima: T-37 (scala agli anelli), verifica del 2026-11-21 sul working tree: `row` disegna ancoraggio unico e cinghia unica, nessun anello (GENERATOR_SPEC: `row` = TRX); rialzo e un braccio coerenti, l'attrezzo no; scheda del gradino non ancora scritta. Va in `FIGURE_SENZA_IMMAGINE` |
 | horizontal-push-l1 | inizio+fine | generata | `pushup` | da verificare | src/assets/steps/horizontal-push-l1.svg | 2026-11-08 |  |
 | horizontal-push-l2 | inizio+fine | generata | `pushup` | da verificare | src/assets/steps/horizontal-push-l2.svg | 2026-11-08 |  |
 | horizontal-push-l3 | inizio+fine | generata | `pushup` | da verificare | src/assets/steps/horizontal-push-l3.svg | 2026-11-08 |  |
@@ -160,7 +163,7 @@ con `node --experimental-strip-types media/scripts/library-drift.mts` (R12).
 | sissy-squat-l4 | inizio+fine | generata | `sissy` | da verificare | src/assets/steps/sissy-squat-l4.svg | 2026-11-08 |  |
 | sissy-squat-l5 | inizio+fine | generata | `sissy` | da verificare | src/assets/steps/sissy-squat-l5.svg | 2026-11-08 |  |
 | sissy-squat-l6 | inizio+fine | generata | `sissy` | da verificare | src/assets/steps/sissy-squat-l6.svg | 2026-11-08 |  |
-| handstand-l1 | inizio+fine | generata | `pike` | da rifare | src/assets/steps/handstand-l1.svg | 2026-11-12 | Stessa posa di pike-pushup-piedi-rialzati: testa 95 gradi fuori asse nel pannello 1, gomito dentro la testa nel pannello 2 — spec 4.2 |
+| handstand-l1 | inizio+fine | generata | `pike` | ritirata | src/assets/steps/handstand-l1.svg | 2026-11-23 | in app nessuna immagine da 8b5f9b9 (`FIGURE_SENZA_IMMAGINE`, T-48): è la posa del pike push-up (archetipo `pike`), il gradino 1 ora è «Verticale a L, piedi al muro». Il file resta nel repo. Prima: Stessa posa di pike-pushup-piedi-rialzati: testa 95 gradi fuori asse nel pannello 1, gomito dentro la testa nel pannello 2 — spec 4.2 |
 | handstand-l2 | unica | generata | `handstand` | da verificare | src/assets/steps/handstand-l2.svg | 2026-11-08 |  |
 | handstand-l3 | unica | generata | `handstand` | da verificare | src/assets/steps/handstand-l3.svg | 2026-11-08 |  |
 | handstand-l4 | unica | generata | `handstand` | da verificare | src/assets/steps/handstand-l4.svg | 2026-11-08 |  |
@@ -334,3 +337,4 @@ con `node --experimental-strip-types media/scripts/library-drift.mts` (R12).
 | plank-tocco-spalla | inizio+fine | generata | `plank-tap` | da rifare | src/assets/exercises/plank-tocco-spalla.svg | 2026-11-18 | anatomia: nel pannello 2 manca il braccio d'appoggio, il plank non ha appoggio; tecnica (R3): di lato la rotazione del bacino (cue 3) non esiste — spec 4.28 (verifica provvisoria) |
 | plank-trascinamento-kb | inizio+fine | generata | `plank-drag` | da verificare | src/assets/exercises/plank-trascinamento-kb.svg | 2026-11-09 | arrivata con il commit f63c9f1, mai passata dalla checklist |
 | respirazione-360 | unica | generata | `breathing` | da rifare | src/assets/exercises/respirazione-360.svg | 2026-11-18 | tecnica (R10): «supino» ma testa e tronco 12-14 u sopra il pavimento; ginocchia piegate, piedi a terra e mani su petto e costole giusti. Fotogramma corretto: è una posa sola, non inizio+fine — spec 4.27 (verifica provvisoria) |
+| oscillazioni-polsi | unica | generata | `mobility` | ritirata | src/assets/exercises/oscillazioni-polsi.svg | 2026-11-23 | esercizio nuovo (T-43, 8b5f9b9), nascosto dalla nascita (`FIGURE_SENZA_IMMAGINE`): identica a `mobilita-anche-torace-spalle` a etichetta tolta (R1), nessuna quadrupedia, polsi invisibili. Da coprire con la fonte 3 (scheda §5.2 di `training/reports/2026-11-22-training-verticale.md`) |

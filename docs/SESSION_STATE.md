@@ -1,8 +1,13 @@
 # Dove siamo
 
-Aggiornato: 2026-11-20 · branch `claude/calisthenics-pwa-offline-kor52w`
+Aggiornato: 2026-11-23 · branch `claude/calisthenics-pwa-offline-kor52w`
 
 ## Compito in corso
+**2026-11-23, verticale nella Seduta 3 (T-42…T-48).**
+- D-24 a, D-25 sì, D-26 sì (Alessio). Commit `8b5f9b9`: verify (1021), smoke e offline verdi. Un push solo, dopo training-quality e gate L. T-49 (hollow hold → knee raise) resta per un rilascio dopo.
+- Scostamenti dichiarati a training-quality: scelta L15 nelle impostazioni (non nel registro delle leve), scheda all'apertura della Seduta 3, «Salta» toglie anche i polsi.
+- Figure: Gemini 3 Pro Image ammesso dal media lead (`media/reports/2026-11-23-media-gemini.md`). Modello `gemini-3-pro-image` (la preview del plugin è spenta), serve la fatturazione Cloud. Bloccante prima di pubblicare una foto generata: togliere «illustrazioni vere, fatte da illustratori» da `ExerciseArt.tsx`. Decisioni per Alessio: atleta di riferimento A; fatturazione. La chiave `x-goog-api-key` la aggiunge lui nei Network secrets.
+
 **2026-11-21, dopo il rilascio G.**
 - Tutto in produzione (rilascio H). Domande del designer aperte: B20 (b) e L47 (kg allo stesso gradino e senza stato), L44, L46.
 - Pilota delle figure generate (Qwen-Image, Space `mcp-tools/Qwen-Image`): due prove dello swing scartate (pannello sinistro frontale), poi la quota ZeroGPU gratuita dell'account HF di Alessio si è esaurita. Con la quota gratuita escono 2-3 immagini al giorno: serve la sua decisione (HF PRO, 40 min al giorno, oppure un provider a pagamento, oppure aspettare).

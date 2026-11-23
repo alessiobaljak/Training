@@ -178,3 +178,109 @@ contatto (230 px, poi 460 px sui dubbi) e con `media/scripts/pose-audit.mjs`.
   ginocchio è a 85°: la tibia a 24° dalla verticale è la geometria corretta del
   ponte a terra. Il criterio «tibia entro 10°» valeva per la panca, non per
   tutte e nove.
+
+## Da LICENSING.md §3.3 e §3.5 — fonte 3 con Qwen-Image (archiviato 2026-11-23)
+Sostituito da Gemini 3 Pro Image per decisione di Alessio del 2026-11-23.
+Prove del pilota: swing, semi 11 e 22, scartate (pannello sinistro frontale,
+riga fra i pannelli); quota ZeroGPU esaurita.
+
+#### Scelta del modello (2026-11-21)
+**Modello della libreria: `Qwen/Qwen-Image` @ `75e0b4b`. Uno solo.** Lo stile
+lo fanno modello e prompt insieme: due modelli fanno due librerie. Perché lui:
+1. licenza documentata meglio dei tre (file LICENSE nel repo, non solo un'etichetta);
+2. accetta il prompt negativo (true CFG): Z-Image-Turbo e FLUX.1-schnell
+   lavorano a guidance 0 e lo ignorano, e il negativo è dove si chiede
+   «niente testo, niente loghi, niente dita in più»;
+3. ha un modello di modifica della stessa famiglia, Apache-2.0 (§3.4);
+4. nessun gate che cede i contatti di chi lo scarica.
+
+**Riserva: `Tongyi-MAI/Z-Image-Turbo` @ `f332072`**, solo se il pilota su
+Qwen-Image non passa la checklist; allora passa a lui **tutta** la libreria.
+Prima va chiuso il residuo: la licenza è solo un'etichetta nel model card,
+manca il file nel repo del modello (cercarlo nel repo del codice).
+**`FLUX.1-schnell`: licenza buona, non ammesso** alla libreria: guidance 0
+(niente negativo), prompt tagliato a 256 token, il più vecchio dei tre, gate
+che cede i contatti.
+
+#### Servizio del pilota — C5 chiusa il 2026-11-21
+Fatti della sessione principale, **riverificati qui** lo stesso giorno (API
+dell'Hub e `app.py` alla revisione indicata):
+- **Space `mcp-tools/Qwen-Image` @ `bce5b194bdfde8c1541ab9cc74c070ec3b076d57`**
+  (RUNNING, modificata 2026-10-05), invocata con lo strumento MCP
+  `dynamic_space`. Non è la Space ufficiale di Qwen.
+- `app.py`: `QwenImagePipeline.from_pretrained("Qwen/Qwen-Image")` **senza
+  revisione**, cioè il ramo main, oggi `75e0b4be04f60ec59a75f475837eced720f823b6`
+  = quella ammessa (§3.3).
+- C4: `generate_image` non chiama il «prompt polisher» (`rewrite` è definita
+  ma mai chiamata; README: «This version does not include the 'prompt
+  polisher'»). Seme, `randomize_seed` (default False nella funzione) e
+  negativo sono parametri. `true_cfg_scale = guidance_scale` (default 4,0),
+  guidance distillata 1,0. Passi: default 30, massimo 50; la docstring dice
+  allo strumento di usarne 16 «solo se richiesto». Misure: 1:1 → 1328×1328,
+  16:9 → 1664×928, 3:4 → 1104×1472, 4:3 → 1472×1104.
+  `max_sequence_length` non passato: 512 token (STYLE_GUIDE §8.7, ≤ 360 parole).
+- **Termini di Hugging Face** (https://huggingface.co/terms-of-service,
+  Effective Date 15 settembre 2022), «Your Content»: «You own the Content you
+  create!»; licenza a HF «worldwide, royalty-free and non-exclusive … to
+  provide Services». Nessun limite all'uso commerciale degli output; i
+  termini non nominano Space né output generati. **Content Policy**
+  (https://huggingface.co/content-policy, Effective Date 10 aprile 2025),
+  letta qui: vieta contenuti illeciti, d'odio, sessuali senza consenso,
+  violazioni di privacy e proprietà intellettuale; niente che tocchi foto di
+  esercizi di una persona inventata. **Supplemental Terms e Privacy Policy:
+  NON VERIFICATI** — da leggere prima che il primo file entri in `src/assets/`.
+
+**Condizioni d'uso di questa Space** (oltre a C1–C8):
+- **S1** Ogni chiamata passa **esplicitamente**: `seed`, `randomize_seed=False`,
+  `negative_prompt` (il nostro, STYLE_GUIDE §8.7), `guidance_scale=4.0`,
+  `num_inference_steps=50`, `aspect_ratio` (`16:9` per T2, `1:1` per T1).
+  Un parametro lasciato al default (30 o 16 passi) è un'esecuzione diversa.
+- **S2** Prima di ogni lotto si ricontrollano lo sha della Space e lo sha di
+  `Qwen/Qwen-Image` main. Se uno dei due cambia: ci si ferma e si riverifica
+  `app.py` e la licenza. La Space non fissa la revisione del modello.
+- **S3** Si registra in «Esecuzioni» del prompt: Space@sha, modello@sha,
+  parametri effettivi stampati dalla Space (`Seed: … Steps: … Guidance: …`).
+- **S4** Il file si scarica subito dall'URL restituito; i grezzi restano
+  fuori dal repo, i finiti in `media/pilot/` (non in `src/assets/`).
+
+## Da STYLE_GUIDE.md §8.7 — prompt per Qwen-Image (archiviato 2026-11-23)
+#### Modello di prompt (in inglese)
+I blocchi in maiuscolo sono **fissi**: sono lo stile, non si toccano per
+esercizio. I `{segnaposto}` vengono dalla scheda del designer (tabella 8.8).
+Totale **≤ 360 parole** (i blocchi fissi e T2 ne usano circa 240): `diffusers` taglia il prompt a 512 token per
+default (`max_sequence_length`; in locale si alza a 1024, la Space ufficiale
+non lo espone). Un prompt tagliato perde la fine, cioè lo stile.
+
+```
+ATHLETE: a man in his mid-thirties, athletic but realistic build, not a bodybuilder, short dark-brown hair, clean-shaven, no tattoos or jewellery, calm focused expression, not looking at the camera.
+CLOTHING: fitted plain deep-blue short-sleeved T-shirt, fitted plain medium-grey shorts ending above the knee, low white socks, plain black training shoes with white soles; no logos, prints, stripes or text on anything.
+STUDIO: seamless light warm-grey backdrop, floor and wall the same colour, nothing else in the scene but the listed equipment; soft even light from the front, natural colours, soft contact shadows where body and equipment touch the floor.
+CAMERA: realistic photograph, {CAM_EN}, 50 mm lens from about four metres, whole body and equipment inside the frame with a margin on every side, all in sharp focus.
+ANATOMY: correct anatomy, two arms, two legs, five fingers on each hand wrapping naturally around what they hold, joints bending only in their natural direction, realistic proportions.
+```
+
+**T2 — due fotogrammi**, dittico 16:9 (1664×928):
+```
+A realistic studio photograph of two side-by-side panels of equal width showing the same man in two positions of one {EXERCISE_EN}. One continuous backdrop, no line between the panels; same face, hair, build, clothing, light, camera and scale in both; he is centred in each panel and nothing crosses the middle.
+LEFT PANEL, {PHASE_1_EN}: {POSE_1} Clearly visible: {READ_1}.
+RIGHT PANEL, {PHASE_2_EN}: {POSE_2} Clearly visible: {READ_2}.
+EQUIPMENT: {EQUIPMENT_EN}
+VIEW: {VIEW_EN}{SIDE_EN}.
+[ATHLETE] [CLOTHING] [STUDIO] [CAMERA] [ANATOMY]
+```
+**T1 — fotogramma unico**, 1:1 (1328×1328):
+```
+A realistic studio photograph of one man holding the {PHASE_1_EN} of one {EXERCISE_EN}: {POSE_1} Clearly visible: {READ_1}.
+EQUIPMENT: {EQUIPMENT_EN}
+VIEW: {VIEW_EN}{SIDE_EN}.
+[ATHLETE] [CLOTHING] [STUDIO] [CAMERA] [ANATOMY]
+```
+**E — fotogramma 2 dal fotogramma 1** (solo se ammesso), Qwen-Image-Edit-2511:
+```
+Keep exactly the same man, face, hair, clothing, equipment, backdrop, light, camera position and scale. Change only his position to the {PHASE_2_EN} of the {EXERCISE_EN}: {POSE_2} Clearly visible: {READ_2}. [ANATOMY]
+```
+**Negativo** (Qwen-Image in locale: `true_cfg_scale` 4,0, 50 passi; la Space
+ufficiale lo fissa a «text, watermark, copyright, blurry, low resolution»):
+```
+text, letters, numbers, watermark, logo, brand, label, caption, arrow, diagram, border, divider line, gym, mirror, window, other people, extra arms, extra legs, extra fingers, missing fingers, fused fingers, deformed hands, twisted wrist, backwards knee, hyperextended elbow, cropped head, cropped hands, cropped feet, motion blur, blurred background, cartoon, illustration, 3D render, plastic skin, dramatic lighting, tattoo, jewellery, headphones, watch, {MUST_NOT}
+```
