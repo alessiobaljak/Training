@@ -201,8 +201,8 @@ describe('figure senza immagine, per scelta (audit 2026-11-21)', () => {
 });
 
 describe('A20 · la verticale non si mostra staccata dal muro', () => {
-  it('le figure dei gradini 1-4 e quella dell’esercizio sono nascoste finché non c’è una figura al muro', () => {
-    for (const chiave of ['verticale-al-muro', 'handstand-l1', 'handstand-l2', 'handstand-l3', 'handstand-l4']) {
+  it('le figure della scala e quella dell’esercizio sono nascoste finché non c’è una figura al muro', () => {
+    for (const chiave of ['verticale-al-muro', 'handstand-l1', 'handstand-l2', 'handstand-l3', 'handstand-l4', 'handstand-l5', 'handstand-l6']) {
       expect(FIGURE_SENZA_IMMAGINE.has(chiave), chiave).toBe(true);
     }
   });

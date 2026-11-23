@@ -472,4 +472,7 @@ export const FIGURE_SENZA_IMMAGINE: ReadonlyMap<string, string> = new Map([
   ['handstand-l2', 'Il disegno è una verticale libera, staccata dal muro; il gradino 2 è con la schiena al muro.'],
   ['handstand-l3', 'Il disegno è una verticale libera, staccata dal muro; il gradino 3 è con la pancia al muro.'],
   ['handstand-l4', 'Il disegno è una verticale libera, staccata dal muro; il gradino 4 è al muro con una gamba staccata.'],
+  /* Media lead, 2026-11-23: nascosti i gradini 1-4, queste sarebbero le sole figure della verticale nell'app. */
+  ['handstand-l5', 'Verticale libera: il blocco H1 non la propone (D-26) e non c’è una scheda tecnica per la figura.'],
+  ['handstand-l6', 'Verticale libera: il blocco H1 non la propone (D-26) e non c’è una scheda tecnica per la figura.'],
 ]);

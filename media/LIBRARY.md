@@ -9,7 +9,8 @@ campi `equipment` e `frames` di EXERCISE_SCHEMA.md, quindi il confronto è
 fatto sui `cues`.
 
 **Allineato al codice il 2026-11-21** (`88da16a`): 22 righe RepDB e 20 SVG
-che l'app non mostra più sono `ritirata`, con il commit. Il controllo si rifà
+che l'app non mostra più sono `ritirata`, con il commit. Ultimo allineamento:
+`64b86ca` (2026-11-23, A20: `verticale-al-muro`, `handstand-l2…l4`). Il controllo si rifà
 con `node --experimental-strip-types media/scripts/library-drift.mts` (R12).
 
 **Righe `generata AI`** (fonte 3, LICENSING.md §3; formato in STYLE_GUIDE.md §8):
@@ -61,7 +62,7 @@ con `node --experimental-strip-types media/scripts/library-drift.mts` (R12).
 | ab-wheel-o-rollout-trx | inizio+fine | generata | `ab-wheel` | da verificare | src/assets/exercises/ab-wheel-o-rollout-trx.svg | 2026-11-08 | 2026-11-12, solo misura: braccio sulla testa nel pannello 2 (5,8) con braccia sopra la testa, posa giusta; manca solo `sh` dichiarata — spec 4.2 |
 | rollout-trx | inizio+fine | generata | `ab-wheel` | da rifare | src/assets/exercises/rollout-trx.svg | 2026-11-08 | archetipo non suo: ruota ab e appoggio in ginocchio invece di maniglie TRX in piedi — spec 4.5 |
 | l-sit | unica | generata | `lsit` | da verificare | src/assets/exercises/l-sit.svg | 2026-11-08 |  |
-| verticale-al-muro | unica | generata | `handstand` | da verificare | src/assets/exercises/verticale-al-muro.svg | 2026-11-08 |  |
+| verticale-al-muro | unica | generata | `handstand` | ritirata | src/assets/exercises/verticale-al-muro.svg | 2026-11-23 | in app nessuna immagine da 64b86ca (`FIGURE_SENZA_IMMAGINE`, A20 di training-quality, confermato dal media lead 2026-11-23): stesso SVG di `handstand-l2…l6` a titolo tolto, verticale libera con il corpo a ~30 unità dalla linea del muro (x 56-60 contro 88), nessun contatto. Il file resta nel repo. È il livello proprio (defaultLevel 2, schiena al muro): R1. Serve una figura per gradino, scheda da scrivere (designer) |
 | alzate-laterali-elastico | inizio+fine | generata | `band-raise` | da rifare | src/assets/exercises/alzate-laterali-elastico.svg | 2026-11-08 | ripiego con attrezzo sbagliato: elastici per un esercizio con i manubri — spec 4.17 |
 | face-pull-elastico | inizio+fine | generata | `face-pull` | da verificare | src/assets/exercises/face-pull-elastico.svg | 2026-11-08 |  |
 | curl-elastico-presa-neutra | inizio+fine | generata | `curl` | da rifare | src/assets/exercises/curl-elastico-presa-neutra.svg | 2026-11-08 | ripiego con attrezzo sbagliato: elastici per un esercizio con i manubri — spec 4.17 |
@@ -164,11 +165,11 @@ con `node --experimental-strip-types media/scripts/library-drift.mts` (R12).
 | sissy-squat-l5 | inizio+fine | generata | `sissy` | da verificare | src/assets/steps/sissy-squat-l5.svg | 2026-11-08 |  |
 | sissy-squat-l6 | inizio+fine | generata | `sissy` | da verificare | src/assets/steps/sissy-squat-l6.svg | 2026-11-08 |  |
 | handstand-l1 | inizio+fine | generata | `pike` | ritirata | src/assets/steps/handstand-l1.svg | 2026-11-23 | in app nessuna immagine da 8b5f9b9 (`FIGURE_SENZA_IMMAGINE`, T-48): è la posa del pike push-up (archetipo `pike`), il gradino 1 ora è «Verticale a L, piedi al muro». Il file resta nel repo. Prima: Stessa posa di pike-pushup-piedi-rialzati: testa 95 gradi fuori asse nel pannello 1, gomito dentro la testa nel pannello 2 — spec 4.2 |
-| handstand-l2 | unica | generata | `handstand` | da verificare | src/assets/steps/handstand-l2.svg | 2026-11-08 |  |
-| handstand-l3 | unica | generata | `handstand` | da verificare | src/assets/steps/handstand-l3.svg | 2026-11-08 |  |
-| handstand-l4 | unica | generata | `handstand` | da verificare | src/assets/steps/handstand-l4.svg | 2026-11-08 |  |
-| handstand-l5 | unica | generata | `handstand` | da verificare | src/assets/steps/handstand-l5.svg | 2026-11-08 |  |
-| handstand-l6 | unica | generata | `handstand` | da verificare | src/assets/steps/handstand-l6.svg | 2026-11-08 |  |
+| handstand-l2 | unica | generata | `handstand` | ritirata | src/assets/steps/handstand-l2.svg | 2026-11-23 | in app nessuna immagine da 64b86ca (`FIGURE_SENZA_IMMAGINE`, A20 di training-quality, confermato dal media lead 2026-11-23): stesso SVG di `handstand-l2…l6` a titolo tolto, verticale libera con il corpo a ~30 unità dalla linea del muro (x 56-60 contro 88), nessun contatto. Il file resta nel repo. Il gradino 2 è con la schiena al muro, talloni che sfiorano il muro: R1. Scheda da scrivere (designer) |
+| handstand-l3 | unica | generata | `handstand` | ritirata | src/assets/steps/handstand-l3.svg | 2026-11-23 | in app nessuna immagine da 64b86ca (`FIGURE_SENZA_IMMAGINE`, A20 di training-quality, confermato dal media lead 2026-11-23): stesso SVG di `handstand-l2…l6` a titolo tolto, verticale libera con il corpo a ~30 unità dalla linea del muro (x 56-60 contro 88), nessun contatto. Il file resta nel repo. Il gradino 3 è con la pancia al muro, mani a una spanna: R1. Scheda da scrivere (designer) |
+| handstand-l4 | unica | generata | `handstand` | ritirata | src/assets/steps/handstand-l4.svg | 2026-11-23 | in app nessuna immagine da 64b86ca (`FIGURE_SENZA_IMMAGINE`, A20 di training-quality, confermato dal media lead 2026-11-23): stesso SVG di `handstand-l2…l6` a titolo tolto, verticale libera con il corpo a ~30 unità dalla linea del muro (x 56-60 contro 88), nessun contatto. Il file resta nel repo. Il gradino 4 è al muro con una gamba staccata: R1. Scheda da scrivere (designer) |
+| handstand-l5 | unica | generata | `handstand` | da verificare | src/assets/steps/handstand-l5.svg | 2026-11-23 | ancora visibile in app (scheda esercizio, gradino aperto, con «Passa a questo livello»). Archetipo giusto per la verticale libera, ma non verificabile: nessuna scheda tecnica per i gradini 5-6 (D-26 li esclude). Proposta del media lead 2026-11-23: in `FIGURE_SENZA_IMMAGINE` come A20 chiedeva («e l5, l6 per la scala della scheda esercizio») |
+| handstand-l6 | unica | generata | `handstand` | da verificare | src/assets/steps/handstand-l6.svg | 2026-11-23 | ancora visibile in app (scheda esercizio, gradino aperto, con «Passa a questo livello»). Archetipo giusto per la verticale libera, ma non verificabile: nessuna scheda tecnica per i gradini 5-6 (D-26 li esclude). Proposta del media lead 2026-11-23: in `FIGURE_SENZA_IMMAGINE` come A20 chiedeva («e l5, l6 per la scala della scheda esercizio») |
 | wall-sit-l1 | unica | generata | `wallsit` | da verificare | src/assets/steps/wall-sit-l1.svg | 2026-11-08 |  |
 | wall-sit-l2 | unica | generata | `wallsit` | da verificare | src/assets/steps/wall-sit-l2.svg | 2026-11-08 |  |
 | wall-sit-l3 | unica | generata | `wallsit` | da verificare | src/assets/steps/wall-sit-l3.svg | 2026-11-08 |  |

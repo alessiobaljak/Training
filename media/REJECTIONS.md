@@ -5,7 +5,7 @@ frequente e il più pericoloso: **non è un errore di disegno, è una figura
 corretta messa sull'esercizio sbagliato**, e si vede solo confrontandola con
 la scheda.
 
-## R1 — Archetipo di un esercizio simile (17 casi)
+## R1 — Archetipo di un esercizio simile (18 casi)
 **Sintomo**: la figura è pulita, l'anatomia è giusta, l'esercizio è un altro.
 **Casi**: affondo con rotazione → box del bulgaro · rematore con manubrio →
 maniglie TRX · curl a martello → elastici (tutti e tre corretti il 2026-11-08)
@@ -16,11 +16,15 @@ di un glute bridge a terra · dip piedi rialzati → foto con i piedi a terra.
 · plank sugli avambracci (`core-l1`) e hollow a ginocchia piegate (`core-l2`)
 → hollow hold a gambe distese (2026-11-18).
 · `hang-l1…l6` un solo SVG a due mani sulla sbarra · shrimp squat = skater
-· push-up zavorrati senza zavorra · HSPU con deficit senza rialzo (2026-11-21).
+· push-up zavorrati senza zavorra · HSPU con deficit senza rialzo (2026-11-21)
+· `verticale-al-muro` e `handstand-l2…l6` un solo SVG di verticale libera staccata dal
+muro, anche per «schiena al muro», «pancia al muro», «una gamba staccata» (A20 di
+training-quality, 2026-11-23: registrate «da verificare» dal 2026-11-08, mai guardate).
 **Correzione**: la regola di GENERATOR_SPEC §2 — archetipo nuovo quando cambia
 il gesto o l'attrezzo, parametro quando cambia solo un appoggio o un'ampiezza.
 **Come si trova prima**: confronto md5 a etichetta rimossa (GENERATOR_SPEC §2)
-+ lettura dei `cues` prima di guardare la figura, mai dopo.
++ lettura dei `cues` prima di guardare la figura, mai dopo. Il confronto va fatto
+anche su `steps/`, non solo su `exercises/`: il 2026-11-23 i gruppi erano 25 (COVERAGE §3).
 
 ## R2 — Un segmento attraversa la testa (4 casi)
 **Sintomo**: il braccio parte dal collo, va in alto e taglia il cerchio del

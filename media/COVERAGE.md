@@ -1,6 +1,6 @@
 # COVERAGE.md — copertura della libreria
 
-Aggiornato al **2026-11-21, sera** (`db2544e`, T-37: il rematore passa agli anelli, rapporto `reports/2026-11-21-media-anelli.md`). Prima (`88da16a`): registro allineato al codice dopo `50793fd`, `c8964ff`, `3b548e4` (R12); fonte 3 aperta (rapporto `reports/2026-11-21-media-generate.md`). Mattina: controllo dell'attrezzo sui 4 circuiti (`reports/2026-11-21-media.md`).
+Aggiornato al **2026-11-23** (`64b86ca`, A20 di training-quality: `verticale-al-muro` e `handstand-l2…l4` nascoste). Prima ancora, 2026-11-21 sera (`db2544e`, T-37: il rematore passa agli anelli, rapporto `reports/2026-11-21-media-anelli.md`). Prima (`88da16a`): registro allineato al codice dopo `50793fd`, `c8964ff`, `3b548e4` (R12); fonte 3 aperta (rapporto `reports/2026-11-21-media-generate.md`). Mattina: controllo dell'attrezzo sui 4 circuiti (`reports/2026-11-21-media.md`).
 Numeri contati sul repo, non stimati.
 
 ## 1. Conti
@@ -9,17 +9,17 @@ Numeri contati sul repo, non stimati.
 | esercizi in anagrafica | **73** | +1 il 2026-11-23: `oscillazioni-polsi` (T-43, `8b5f9b9`) |
 | esercizi con figura schematica | 73 | una per slug, nessuna mancante |
 | esercizi con foto RepDB | **25** | erano 32: 6 voci tolte il 2026-11-21 (R11); `rematore-inverso-trx` rimappato a `trx-row`, poi senza foto da `db2544e` (T-37, anelli) |
-| esercizi che vedono **solo** la figura generata | **38** | più **10 senza nessuna immagine** (`FIGURE_SENZA_IMMAGINE`; +`oscillazioni-polsi` il 2026-11-23) |
-| gradini nelle scale | 102 | 34 con foto, 50 con la sola figura, **18 senza immagine**: `horizontal-pull-l2`, `l4`, `l5`, `l6` da `9d7b20f`; `handstand-l1` da `8b5f9b9` (T-48: era la posa del pike push-up; il gradino 1 è «Verticale a L, piedi al muro») |
+| esercizi che vedono **solo** la figura generata | **37** | più **11 senza nessuna immagine** (`FIGURE_SENZA_IMMAGINE`; +`oscillazioni-polsi` in `8b5f9b9`, +`verticale-al-muro` in `64b86ca`) |
+| gradini nelle scale | 102 | 34 con foto, 47 con la sola figura, **21 senza immagine**: `horizontal-pull-l2`, `l4`, `l5`, `l6` da `9d7b20f`; `handstand-l1` da `8b5f9b9` (T-48: era la posa del pike push-up); `handstand-l2`, `l3`, `l4` da `64b86ca` (A20: verticale libera staccata dal muro). Della verticale restano visibili solo `l5` e `l6` (proposta: nasconderle, §3) |
 | file RepDB nel repo | **81** | erano 91: 6 file tolti perché senza usi (termine 3), poi `trx-row` e `inverted-row` in `db2544e`; tutti gli 81 usati |
 | file SVG nel repo | **175** | 73 esercizi + 102 gradini |
 | registrate in LIBRARY.md | 310 | 175 figure + 135 righe RepDB |
-| stato in LIBRARY.md | 25 verificate · 35 da rifare · 196 da verificare · **54 ritirate** | zero approvate; le 54 ritirate sono immagini che l'app non mostra (R12), allineate a `8b5f9b9` |
+| stato in LIBRARY.md | 25 verificate · 35 da rifare · 192 da verificare · **58 ritirate** | zero approvate; le 58 ritirate sono immagini che l'app non mostra (R12), allineate a `64b86ca` |
 | con freccia dentro l'immagine | **0** | erano 10 (non 11: `curl-panca-inclinata` era un falso positivo), §4.1 chiusa |
 | con difetto anatomico **misurato** (GENERATOR_SPEC §4.2, E1–E3) | **14** | 7 esercizi + 7 gradini; più 3 figure giuste a cui manca solo `sh` |
 | con un segmento sotto l'80% del suo omologo | 120 su 174 | segnale da guardare, non scarto (§4.25) |
 
-**Esercizi senza immagine: 9, gradini: 13** — per scelta (`FIGURE_SENZA_IMMAGINE`, 22 chiavi: meglio niente che un'immagine sbagliata). **Immagini orfane: nessuna.** Entrambe le
+**Esercizi senza immagine: 11, gradini: 21** — per scelta (`FIGURE_SENZA_IMMAGINE`, 32 chiavi a `64b86ca`: meglio niente che un'immagine sbagliata). **Immagini orfane: nessuna.** Entrambe le
 cose sono tenute ferme da `src/data/art.test.ts`, non dalla buona volontà.
 
 ## 2. Dove si concentra il rischio
@@ -64,6 +64,9 @@ specifiche §4.3, §4.4, §4.5, §4.17 e §4.19 hanno il testo in `ARCHIVE.md`.
 | `single-leg-squat-l4` = `l5` (2026-11-21) | **non suo** per lo shrimp: manca la mano che tiene il piede dietro |
 | `hollow-hold` = `core-l1` = `core-l2` = `core-l3` (2026-11-18) | **non suo** per `core-l1` (plank sugli avambracci) e `core-l2` (ginocchia piegate; senza foto, si vede in app); legittimo per `core-l3`. Tutti e quattro sospesi sopra il pavimento (R10) → §4.27 |
 | `oscillazioni-polsi` = `mobilita-anche-torace-spalle` (2026-11-23) | **non suo**: archetipo generico `mobility`, nessuna quadrupedia, polsi invisibili. Nascosta da `8b5f9b9`: giusto così (R1) |
+| `verticale-al-muro` = `handstand-l2` … `l6` (A20, 2026-11-23) | **non suo** per l'esercizio e i gradini 2-4: verticale libera a ~30 unità dal muro, mentre 2-4 sono schiena al muro, pancia al muro, una gamba staccata. Nascosti in `64b86ca`: confermato. `l5`, `l6`: archetipo giusto ma nessuna scheda (D-26); visibili nella scheda esercizio → **proposta: nasconderle** (R1) |
+
+**Censimento dei gradini, 2026-11-23** (md5 a titolo tolto su `exercises/` + `steps/`, mai fatto prima sui gradini): **25 gruppi**. Oltre a quelli qui sopra, scale intere a figura unica **da giudicare scheda per scheda** (stesso rischio di A20): `wall-sit` l1-l6, `sissy-squat` l1-l6, `l-sit` l1-l6, `hip-hinge` l1-l6 + `single-leg-rdl`, `calf` l1-l6, `posterior-chain` l2-l6 + `nordic-curl`, `dip` l2-l6, `vertical-push` l3-l6 + `negative-hspu`, `vertical-pull` l1-l6 + 4 trazioni, `horizontal-push` l2/l4/l6 + `push-up`, `step-up` l4-l6, `core-l4`/`l5` + `hanging-leg-raise`, `core-l6` + rollout, `single-leg-squat` l2/l3 + bulgaro.
 
 **Censimento del 2026-11-12**: i gruppi identici in `src/assets/exercises/`
 sono **quattro** (erano sei): rollout, diamond, trazioni, corsa. Nella famiglia
@@ -111,9 +114,9 @@ come storia; la colonna «esito» dice cosa è stato fatto.
 
 ## 6. Fonte 3 — foto generate da testo (dal 2026-11-21)
 **Da coprire per primi: i 34 esercizi delle 4 sedute attive senza foto**
-(a `8b5f9b9`: 40 distinti nei blocchi, 6 con foto; il 34° è `verticale-al-muro`,
-H1 della Seduta 3, che parte dal gradino 1 `handstand-l1`, oggi senza
-immagine). Fuori dai blocchi, nel riscaldamento della Seduta 3:
+(a `8b5f9b9`: 40 distinti nei blocchi, 6 con foto; il 34° è `verticale-al-muro`*,
+H1 della Seduta 3: da `64b86ca` nessuna immagine ai gradini 1-4, gli unici
+che H1 propone; scheda solo per il gradino 1, §5.1 del designer). Fuori dai blocchi, nel riscaldamento della Seduta 3:
 `oscillazioni-polsi`*. Le 33 voci del 2026-11-21
 (contate su `CIRCUIT_SESSIONS` e `REPDB_ART`, 39 esercizi distinti, 6 con foto; il 33° è
 `rematore-inverso-trx`*, senza foto da `db2544e`, scheda §5.5 del designer):
