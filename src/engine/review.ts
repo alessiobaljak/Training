@@ -1,7 +1,7 @@
 import { cosaDellaScelta } from './decadenza.ts';
 import { getExercise } from '../data/exercises.ts';
 import { LOAD_UNLOCK_WEEK, getLoadThreshold } from '../data/method.ts';
-import { getProgressionStep } from '../data/progressions.ts';
+import { adjacentLevel, getProgressionStep } from '../data/progressions.ts';
 import { getAnySession } from '../data/sessions.ts';
 import { getTest, testBaseline } from '../data/tests.ts';
 import { addDays, formatDayLong, formatNumber } from './dates.ts';
@@ -11,8 +11,10 @@ import {
   DURATA_MASSIMA_SECONDI,
   aumentoRecente,
   zavorraDopoIlCambio,
+  cambiaMisura,
   effectiveTempo,
   gradinoVicino,
+  isFixedRange,
   initialExerciseState,
   isLevaManubrio,
   leveDiTempo,
@@ -258,6 +260,12 @@ function elenco(values: readonly number[], unit: RangeUnit): string {
   const testa = values.slice(0, 8).map((value) => String(value)).join('-');
   const coda = values.length > 8 ? `-…` : '';
   return `${testa}${coda}${unit === 'seconds' ? '"' : ''}`;
+}
+
+/** «l’hanging knee raise», «il plank»: l'articolo davanti al nome di un gradino. */
+function conArticolo(nome: string): string {
+  const minuscolo = `${nome.charAt(0).toLowerCase()}${nome.slice(1)}`;
+  return /^[aeiouh]/i.test(nome) ? `l’${minuscolo}` : `il ${minuscolo}`;
 }
 
 function serie(quante: number): string {
@@ -564,6 +572,13 @@ function reviewInterna(
      * verticale non salirebbe mai.
      */
     const conTetto = riferimento.block.cappedHold === true;
+    /* T-49: il nome del gradino sopra, quando esiste ma si misura in un altro modo. */
+    const cambioDiMisura = (() => {
+      if (exercise.pattern === null || before.level === null) return null;
+      const sopra = adjacentLevel(exercise.pattern, before.level, 1, isFixedRange(riferimento.block));
+      if (sopra === null || !cambiaMisura(exercise.pattern, sopra, riferimento.block)) return null;
+      return getProgressionStep(exercise.pattern, sopra).name;
+    })();
     const recente = aumentoRecente(slug, decisioni, sessions, today);
     const fermoSetteGiorni = (): Esito => ({
       tipo: 'fermo',
@@ -844,10 +859,16 @@ function reviewInterna(
           : conTetto && before.level !== null && riferimento.block.maxLevel !== undefined && before.level >= riferimento.block.maxLevel
             ? /* D-26: al tetto di gradino il blocco si ferma, e il testo dice perché. */
               alMassimoCon('leve-finite', testoTettoDiGradino(exercise.name, range.max, riferimento.block.maxLevel))
-            : alMassimoCon(
-                'leve-finite',
-                'Hai esaurito le leve su questo esercizio: serve un cambio di programmazione, non un altro giro.',
-              );
+            : cambioDiMisura !== null
+              ? /* T-49: il gradino dopo esiste, ma si conta in un altro modo e non sta in questo blocco. */
+                alMassimoCon(
+                  'leve-finite',
+                  `${exercise.name}: ${String(range.max)}${unit === 'seconds' ? '″' : ''} pieni in tutte le serie. Il gradino dopo, ${conArticolo(cambioDiMisura)}, si misura a ${unit === 'seconds' ? 'ripetizioni' : 'secondi'} e non sta in questo blocco: qui le leve sono finite.`,
+                )
+              : alMassimoCon(
+                  'leve-finite',
+                  'Hai esaurito le leve su questo esercizio: serve un cambio di programmazione, non un altro giro.',
+                );
 
       /* R10a, 5. Senza carico, le leve sono finite. */
       if (exercise.loadPolicy === 'forbidden') return leveFinite();

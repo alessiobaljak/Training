@@ -19,8 +19,11 @@ export interface VariantPickerProps {
   readonly state: ExerciseState;
   readonly label: string;
   readonly mustConfirm: boolean;
-  /** Il gradino più alto che il blocco offre (R25: la verticale di H1 si ferma al 4). */
-  readonly maxLevel?: LevelIndex;
+  /**
+   * I gradini che il blocco offre: la verticale di H1 si ferma al 4 (R25),
+   * l'hollow hold in secondi al 3 (T-49). Assente, tutta la scala.
+   */
+  readonly livelli?: readonly LevelIndex[];
   readonly onChange: (level: LevelIndex | null, label: string) => void;
   readonly onConfirm: (state: ExerciseState) => void;
 }
@@ -44,7 +47,7 @@ export function VariantPicker({
   state,
   label,
   mustConfirm,
-  maxLevel,
+  livelli,
   onChange,
   onConfirm,
 }: VariantPickerProps) {
@@ -106,7 +109,7 @@ export function VariantPicker({
         <p className="mt-2 text-sm leading-relaxed text-dim">{comeSiProgredisce(exercise)}</p>
       ) : (
         <ul className="mt-2 space-y-1">
-          {LEVEL_INDEXES.filter((level) => maxLevel === undefined || level <= maxLevel).map((level) => {
+          {LEVEL_INDEXES.filter((level) => livelli === undefined || livelli.includes(level)).map((level) => {
             const step = scale.steps[level - 1];
             if (step === undefined) return null;
             const active = state.level === level;

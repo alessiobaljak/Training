@@ -455,7 +455,32 @@ export function gradinoVicino(
   const vicino = adjacentLevel(pattern, level, direction, isFixedRange(block));
   if (vicino === null) return null;
   if (direction === 1 && block.maxLevel !== undefined && vicino > block.maxLevel) return null;
+  /* T-49: un blocco non attraversa un cambio di misura (hollow hold → hanging knee raise). */
+  if (cambiaMisura(pattern, vicino, block)) return null;
   return vicino;
+}
+
+/** La misura che il blocco prescrive, quando ne prescrive una. */
+function misuraDelBlocco(block: ProgramBlock): 'reps' | 'seconds' | null {
+  const kind = block.prescription.kind;
+  return kind === 'seconds' ? 'seconds' : kind === 'reps' ? 'reps' : null;
+}
+
+/** `true` se quel gradino si misura diversamente da come il blocco prescrive (T-49). */
+export function cambiaMisura(pattern: MotorPattern, level: LevelIndex, block: ProgramBlock): boolean {
+  const delGradino = getProgressionStep(pattern, level).measurement;
+  const delBlocco = misuraDelBlocco(block);
+  return delGradino !== null && delBlocco !== null && delGradino !== delBlocco;
+}
+
+/**
+ * I gradini che il blocco offre: la scala fino al tetto del blocco (R25),
+ * senza quelli che si misurano diversamente (T-49). È la lista del selettore.
+ */
+export function livelliNelBlocco(pattern: MotorPattern, block: ProgramBlock): LevelIndex[] {
+  return ([1, 2, 3, 4, 5, 6] as const).filter(
+    (level) => (block.maxLevel === undefined || level <= block.maxLevel) && !cambiaMisura(pattern, level, block),
+  );
 }
 
 /** Stato dell'esercizio con la variante strutturalmente esaurita (R6 Z2). */
@@ -881,7 +906,9 @@ function variantLever(input: ProgressionInput): LeverAvailability {
       reason:
         input.block.maxLevel !== undefined && state.level >= input.block.maxLevel
           ? `Sei al gradino ${String(input.block.maxLevel)}, l’ultimo di questo blocco.`
-          : 'Sei già all’ultimo gradino eseguibile della scala.',
+          : adjacentLevel(exercise.pattern, state.level, 1, isFixedRange(input.block)) !== null
+            ? 'Il gradino dopo si misura in un altro modo e non sta in questo blocco.'
+            : 'Sei già all’ultimo gradino eseguibile della scala.',
     };
   }
   if (!input.salita.consentita) {

@@ -37,6 +37,15 @@ export interface ProgressionStep {
    * non li fa).
    */
   readonly headDown: boolean;
+  /**
+   * La misura del gradino, quando la scala la cambia a metà (T-49).
+   *
+   * Il core va dal plank all'hollow hold in secondi, poi agli hanging raise a
+   * ripetizioni: un blocco da 30-45″ non può salire a un gradino che si conta
+   * a ripetizioni. `null` nelle scale che non cambiano misura: vale quella
+   * dell'esercizio.
+   */
+  readonly measurement: 'reps' | 'seconds' | null;
 }
 
 /**

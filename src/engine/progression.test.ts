@@ -406,11 +406,26 @@ describe('leve non disponibili', () => {
   });
 
   it('un’isometria salta alle varianti: non ha fasi da rallentare', () => {
+    /*
+     * Al gradino 2, perché dal 3 il gradino dopo è l'hanging knee raise, a
+     * ripetizioni, e un blocco in secondi non ci sale (T-49).
+     */
     const evaluation = evaluateProgression(
-      makeInput({ sessionId: 'shadow', code: 'A', loggedSets: sets([45, 45, 45]) }),
+      makeInput({ sessionId: 'shadow', code: 'A', loggedSets: sets([45, 45, 45]), state: { level: 2 } }),
     );
     expect(evaluation.triggered).toBe(true);
     expect(evaluation.suggestion?.lever).toBe('variant');
+    expect(evaluation.suggestion?.nextState.level).toBe(3);
+  });
+
+  it('T-49 · al gradino 3 l’hollow hold non sale all’hanging knee raise', () => {
+    const evaluation = evaluateProgression(
+      makeInput({ sessionId: 'shadow', code: 'A', loggedSets: sets([45, 45, 45]) }),
+    );
+    expect(evaluation.suggestion?.nextState.level ?? 3).toBe(3);
+    expect(evaluation.levers.find((lever) => lever.lever === 'variant')).toEqual(
+      expect.objectContaining({ available: false, reason: 'Il gradino dopo si misura in un altro modo e non sta in questo blocco.' }),
+    );
   });
 
   it('la zavorra è bloccata nelle prime due settimane', () => {

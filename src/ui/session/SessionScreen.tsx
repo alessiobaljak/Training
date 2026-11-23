@@ -23,7 +23,7 @@ import {
 import type { RecordedDecision } from '../../engine/draft.ts';
 import { getLoadAvailability } from '../../engine/loading.ts';
 import { describeTut, parseTut } from '../../engine/notation.ts';
-import { effectiveTempo, initialExerciseState, isOwnLevel } from '../../engine/progression.ts';
+import { effectiveTempo, initialExerciseState, isOwnLevel, livelliNelBlocco } from '../../engine/progression.ts';
 import { formatRange, resolveBlockRange } from '../../engine/ranges.ts';
 import { getWeekState } from '../../engine/schedule.ts';
 import { Badge, Button, Card, Notice, Screen, SectionTitle } from '../components/primitives.tsx';
@@ -663,7 +663,7 @@ export function SessionScreen({ sessionId }: { readonly sessionId: SessionId }) 
             state={exerciseState}
             label={logged?.variantLabel ?? exercise.name}
             mustConfirm={mustConfirm}
-            {...(block.maxLevel === undefined ? {} : { maxLevel: block.maxLevel })}
+            {...(exercise.pattern === null ? {} : { livelli: livelliNelBlocco(exercise.pattern, block) })}
             onChange={(level, label) => {
               update((session) => setVariant(session, block.code, label, level));
               // Il cambio si salva subito: non c'è più una conferma a chiuderlo.

@@ -200,6 +200,7 @@ function buildSteps(
   const perSide = SCALE_PER_SIDE[pattern];
   const soloEccentrico = SCALE_ECCENTRIC_ONLY[pattern] ?? [];
   const testaInGiu = SCALE_HEAD_DOWN[pattern] ?? [];
+  const misura = SCALE_MEASUREMENT[pattern] ?? [];
   const step = (level: LevelIndex, name: string): ProgressionStep => ({
     level,
     slug: `${pattern}-l${level}`,
@@ -207,6 +208,7 @@ function buildSteps(
     perSide: perSide[level - 1] ?? false,
     eccentricOnly: soloEccentrico[level - 1] ?? false,
     headDown: testaInGiu[level - 1] ?? false,
+    measurement: misura[level - 1] ?? null,
   });
   return [
     step(1, names[0]),
@@ -283,6 +285,17 @@ const SCALE_HEAD_DOWN: Partial<
 > = Object.freeze({
   handstand: [true, true, true, true, true, true],
   'vertical-push': [true, true, true, true, true, true],
+});
+
+/**
+ * Le scale che cambiano misura a metà (T-49): solo il core, che tiene in
+ * secondi fino all'hollow hold completo e conta ripetizioni dagli hanging
+ * raise in poi. Le altre non sono elencate e non cambiano.
+ */
+const SCALE_MEASUREMENT: Partial<
+  Record<MotorPattern, readonly ['reps' | 'seconds', 'reps' | 'seconds', 'reps' | 'seconds', 'reps' | 'seconds', 'reps' | 'seconds', 'reps' | 'seconds']>
+> = Object.freeze({
+  core: ['seconds', 'seconds', 'seconds', 'reps', 'reps', 'reps'],
 });
 
 export const PROGRESSION_SCALES: readonly ProgressionScale[] = Object.freeze(
