@@ -467,4 +467,9 @@ export const FIGURE_SENZA_IMMAGINE: ReadonlyMap<string, string> = new Map([
   /* T-43 e T-48 (verticale nella Seduta 3, 2026-11-23): schede in training/reports/2026-11-22-training-verticale.md §5. */
   ['oscillazioni-polsi', 'Esercizio nuovo: la figura in quadrupedia non c’è ancora, e quella generica non mostra i polsi.'],
   ['handstand-l1', 'È la posa del pike push-up, non il gradino 1: la L con i piedi al muro all’altezza delle anche.'],
+  /* A20 (training-quality su 8b5f9b9): stessa figura per tutti, una verticale staccata dal muro, cioè i gradini 5-6 esclusi da D-26. */
+  ['verticale-al-muro', 'Il disegno è una verticale libera, staccata dal muro: è il gradino 5-6, che il blocco H1 non propone.'],
+  ['handstand-l2', 'Il disegno è una verticale libera, staccata dal muro; il gradino 2 è con la schiena al muro.'],
+  ['handstand-l3', 'Il disegno è una verticale libera, staccata dal muro; il gradino 3 è con la pancia al muro.'],
+  ['handstand-l4', 'Il disegno è una verticale libera, staccata dal muro; il gradino 4 è al muro con una gamba staccata.'],
 ]);

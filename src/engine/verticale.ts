@@ -9,12 +9,14 @@
 import { CIRCUIT_SESSIONS } from '../data/circuit.ts';
 import { getExercise } from '../data/exercises.ts';
 import { getProgressionScale } from '../data/progressions.ts';
+import { WEEK_ZERO_TESTS } from '../data/tests.ts';
 import type {
   ExerciseSlug,
   ExerciseState,
   LoggedSession,
   ProgramBlock,
   ProgramSession,
+  TestId,
 } from '../types/index.ts';
 
 /* -------------------------------------------------------------------------- */
@@ -172,6 +174,16 @@ export function eserciziFuori(esito: SceltaInversioni['esito'] | null): Readonly
       (slug) => !dentro.has(slug),
     ),
   );
+}
+
+/**
+ * I test che con quella scelta non si fanno (B21): con «Salta» il pike push-up,
+ * il cui esercizio è a testa in basso. Non si propongono, non mancano, e il
+ * giro si chiude senza.
+ */
+export function testiFuori(esito: SceltaInversioni['esito'] | null): ReadonlySet<TestId> {
+  if (esito !== 'salta') return new Set();
+  return new Set(WEEK_ZERO_TESTS.filter((test) => eserciziATestaInGiu(test.exercise)).map((test) => test.id));
 }
 
 /** `true` se la seduta ha un blocco che chiede la scheda di L15 prima di partire. */

@@ -1,6 +1,6 @@
 import { statiDaFissare } from '../engine/draft.ts';
 import { proposteDeiRitest, type PropostaRitest } from '../engine/ritest.ts';
-import { eserciziFuori } from '../engine/verticale.ts';
+import { eserciziFuori, testiFuori } from '../engine/verticale.ts';
 import { getExercise } from '../data/exercises.ts';
 import { initialExerciseState } from '../engine/progression.ts';
 import { latestCompleteRound, latestTestResults, openRound, testRounds } from '../engine/ranges.ts';
@@ -179,21 +179,26 @@ export class ShadowRepository {
    * sei sarebbero inventati, e la Home deve restare bloccata.
    */
   async isOnboarded(): Promise<boolean> {
-    return latestCompleteRound(await this.store.all<StoredTestResult>('testResults')) !== null;
+    return latestCompleteRound(await this.store.all<StoredTestResult>('testResults'), await this.testiFuori()) !== null;
+  }
+
+  /** B21: con «Salta la verticale» il test del pike non si fa e non manca. */
+  private async testiFuori(): Promise<ReadonlySet<TestId>> {
+    return testiFuori((await this.readSettings()).inversioni?.esito ?? null);
   }
 
   /** Giri di test, dal più vecchio al più recente. Serve allo storico. */
   async listTestRounds(): Promise<TestRound[]> {
-    return testRounds(await this.store.all<StoredTestResult>('testResults'));
+    return testRounds(await this.store.all<StoredTestResult>('testResults'), await this.testiFuori());
   }
 
   async getLatestCompleteRound(): Promise<TestRound | null> {
-    return latestCompleteRound(await this.store.all<StoredTestResult>('testResults'));
+    return latestCompleteRound(await this.store.all<StoredTestResult>('testResults'), await this.testiFuori());
   }
 
   /** Giro lasciato a metà, da riprendere. */
   async getOpenRound(): Promise<TestRound | null> {
-    return openRound(await this.store.all<StoredTestResult>('testResults'));
+    return openRound(await this.store.all<StoredTestResult>('testResults'), await this.testiFuori());
   }
 
   /**

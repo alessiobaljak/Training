@@ -147,7 +147,15 @@ export interface TestRound {
 
 const ALL_TEST_IDS: readonly TestId[] = WEEK_ZERO_TESTS.map((test) => test.id);
 
-export function testRounds(results: readonly TestResult[]): TestRound[] {
+/**
+ * I giri di test. `esclusi` sono i test che con le scelte dell'atleta non si
+ * fanno: con «Salta la verticale» (L15) il pike push-up non si propone, non
+ * manca e non serve uno 0 per chiudere il giro (B21).
+ */
+export function testRounds(
+  results: readonly TestResult[],
+  esclusi: ReadonlySet<TestId> = new Set(),
+): TestRound[] {
   const byDate = new Map<string, TestResult[]>();
   for (const result of results) {
     const bucket = byDate.get(result.date);
@@ -158,7 +166,7 @@ export function testRounds(results: readonly TestResult[]): TestRound[] {
   return [...byDate.entries()]
     .map(([date, bucket]) => {
       const present = new Set(bucket.map((result) => result.testId));
-      const missing = ALL_TEST_IDS.filter((id) => !present.has(id));
+      const missing = ALL_TEST_IDS.filter((id) => !present.has(id) && !esclusi.has(id));
       return {
         date,
         week: Math.min(...bucket.map((result) => result.week)),
@@ -173,14 +181,20 @@ export function testRounds(results: readonly TestResult[]): TestRound[] {
 }
 
 /** Ultimo giro completo. `null` finché la Settimana 0 non è chiusa. */
-export function latestCompleteRound(results: readonly TestResult[]): TestRound | null {
-  const complete = testRounds(results).filter((round) => round.complete);
+export function latestCompleteRound(
+  results: readonly TestResult[],
+  esclusi: ReadonlySet<TestId> = new Set(),
+): TestRound | null {
+  const complete = testRounds(results, esclusi).filter((round) => round.complete);
   return complete.at(-1) ?? null;
 }
 
 /** Giro ancora aperto, da riprendere dove è stato lasciato. */
-export function openRound(results: readonly TestResult[]): TestRound | null {
-  const open = testRounds(results).filter((round) => !round.complete);
+export function openRound(
+  results: readonly TestResult[],
+  esclusi: ReadonlySet<TestId> = new Set(),
+): TestRound | null {
+  const open = testRounds(results, esclusi).filter((round) => !round.complete);
   return open.at(-1) ?? null;
 }
 

@@ -592,7 +592,7 @@ function restBetween(
       tier: 'serie',
       seconds: step.rest.seconds,
       maxSeconds: step.rest.maxSeconds,
-      hint: 'In piedi, respira. La serie dopo parte al tuo «Via».',
+      hint: 'Prima in ginocchio per due respiri, poi in piedi. La serie dopo parte al tuo «Via».',
     };
   }
   return {

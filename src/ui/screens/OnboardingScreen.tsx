@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { WEEK_ZERO_TESTS, TEST_PROTOCOL_NOTE, TEST_REST_SECONDS } from '../../data/tests.ts';
+import { testiFuori } from '../../engine/verticale.ts';
 import { getExercise } from '../../data/exercises.ts';
 import { CIRCUIT_SESSIONS } from '../../data/circuit.ts';
 import { testResultPerSide, testResultSingle } from '../../engine/ranges.ts';
@@ -67,10 +68,19 @@ export function OnboardingScreen() {
   const [startsThisWeek, setStartsThisWeek] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const initialized = useRef(false);
+  /*
+   * B21 (L15): con «Salta la verticale» il test del pike non si propone e non
+   * manca. La lista dei test è quella che si fa davvero.
+   */
+  const esitoInversioni = settings?.inversioni?.esito ?? null;
+  const testiDaFare = useMemo(() => {
+    const fuori = testiFuori(esitoInversioni);
+    return WEEK_ZERO_TESTS.filter((test) => !fuori.has(test.id));
+  }, [esitoInversioni]);
 
   /* Riprende il giro lasciato a metà, una volta sola. */
   useEffect(() => {
-    if (rounds === undefined || initialized.current) return;
+    if (rounds === undefined || settings === undefined || initialized.current) return;
     initialized.current = true;
 
     const open = rounds.filter((round) => !round.complete).at(-1);
@@ -81,9 +91,9 @@ export function OnboardingScreen() {
     for (const result of open.results) restored[result.testId] = draftFrom(result);
     setDrafts(restored);
 
-    const firstMissing = WEEK_ZERO_TESTS.findIndex((test) => open.missing.includes(test.id));
+    const firstMissing = testiDaFare.findIndex((test) => open.missing.includes(test.id));
     setStep(firstMissing === -1 ? { kind: 'summary' } : { kind: 'test', index: firstMissing });
-  }, [rounds]);
+  }, [rounds, settings, testiDaFare]);
 
   const currentRound: TestRound | null = useMemo(
     () => (rounds ?? []).find((round) => round.date === roundDate) ?? null,
@@ -140,7 +150,7 @@ export function OnboardingScreen() {
 
   const goAfter = (index: number): void => {
     setStep(
-      index >= WEEK_ZERO_TESTS.length - 1
+      index >= testiDaFare.length - 1
         ? { kind: 'summary' }
         : { kind: 'rest', nextIndex: index + 1 },
     );
@@ -150,7 +160,14 @@ export function OnboardingScreen() {
 
   if (step.kind === 'intro') {
     return (
-      <Screen title="Settimana 0" subtitle="I nove test dei massimali">
+      <Screen
+        title="Settimana 0"
+        subtitle={
+          testiDaFare.length === WEEK_ZERO_TESTS.length
+            ? 'I nove test dei massimali'
+            : `${String(testiDaFare.length)} test dei massimali: il pike push-up è fuori, come hai scelto`
+        }
+      >
         <div className="space-y-4">
           <Notice>{TEST_PROTOCOL_NOTE}</Notice>
 
@@ -197,7 +214,7 @@ export function OnboardingScreen() {
 
   if (step.kind === 'rest') {
     return (
-      <Screen title="Recupero" subtitle={`Prossimo: ${WEEK_ZERO_TESTS[step.nextIndex]?.label ?? ''}`}>
+      <Screen title="Recupero" subtitle={`Prossimo: ${testiDaFare[step.nextIndex]?.label ?? ''}`}>
         {/* Come nel player: una chiave diversa per ogni recupero, altrimenti
             il conto prosegue da quello precedente invece di ripartire. */}
         <CountdownPanel
@@ -213,7 +230,7 @@ export function OnboardingScreen() {
   }
 
   if (step.kind === 'test') {
-    const test = WEEK_ZERO_TESTS[step.index];
+    const test = testiDaFare[step.index];
     if (test === undefined) return null;
 
     const exercise = getExercise(test.exercise);
@@ -238,7 +255,7 @@ export function OnboardingScreen() {
     return (
       <Screen
         title={test.label}
-        subtitle={`Test ${String(step.index + 1)} di ${String(WEEK_ZERO_TESTS.length)}`}
+        subtitle={`Test ${String(step.index + 1)} di ${String(testiDaFare.length)}`}
         onBack={
           step.index === 0
             ? () => { setStep({ kind: 'intro' }); }
@@ -379,7 +396,7 @@ export function OnboardingScreen() {
   const nextMonday = startOfWeek(addDays(roundDate, 7));
   const thisMonday = startOfWeek(roundDate);
   const chosenStart = startsThisWeek ? thisMonday : nextMonday;
-  const missing = currentRound?.missing ?? WEEK_ZERO_TESTS.map((test) => test.id);
+  const missing = currentRound?.missing ?? testiDaFare.map((test) => test.id);
   /* R-16: un ritest non riscrive la data di inizio del programma. */
   const chiusura = chiusuraDelGiro(settings.programStartDate ?? null, missing.length, chosenStart);
 
@@ -409,7 +426,7 @@ export function OnboardingScreen() {
       }
     >
       <div className="space-y-3">
-        {WEEK_ZERO_TESTS.map((test) => {
+        {testiDaFare.map((test) => {
           const result = currentRound?.results.find((entry) => entry.testId === test.id);
           const previous = previousRound?.results.find((entry) => entry.testId === test.id) ?? null;
           const unit = test.measurement === 'seconds' ? 'seconds' : 'reps';
@@ -451,7 +468,7 @@ export function OnboardingScreen() {
         {!ritest ? null : (() => {
           /* R9b: le proposte di questo giro, e i test che non si possono controllare. */
           const diQuesto = (proposte ?? []).filter((proposta) => proposta.data === roundDate);
-          const senza = WEEK_ZERO_TESTS.filter(
+          const senza = testiDaFare.filter(
             (test) =>
               missing.includes(test.id) &&
               CIRCUIT_SESSIONS.some((s) => s.blocks.some((b) => rigaOtto(getExercise(b.exercise))?.testId === test.id)),

@@ -667,3 +667,24 @@ describe('L15 · «Salta la verticale» (T-47)', () => {
     expect((await repo.proposteRitest()).map((p) => p.verdict.exercise)).not.toContain(pike);
   });
 });
+
+describe('B21 · con «Salta la verticale» il test del pike non si fa', () => {
+  it('un ritest senza il pike è completo, e il pike non manca', async () => {
+    await repo.setSceltaInversioni({ data: '2026-04-10', esito: 'salta' });
+    for (const result of fullRound('2026-04-11', 6).filter((r) => r.testId !== 'pike-push-up')) {
+      await repo.saveTestResult(result);
+    }
+    expect((await repo.getOpenRound())).toBeNull();
+    const ultimo = await repo.getLatestCompleteRound();
+    expect(ultimo?.date).toBe('2026-04-11');
+    expect(ultimo?.missing).toEqual([]);
+    expect(ultimo?.results.some((r) => r.testId === 'pike-push-up')).toBe(false);
+  });
+
+  it('senza «Salta» lo stesso giro resta aperto sul pike', async () => {
+    for (const result of fullRound('2026-04-11', 6).filter((r) => r.testId !== 'pike-push-up')) {
+      await repo.saveTestResult(result);
+    }
+    expect((await repo.getOpenRound())?.missing).toEqual(['pike-push-up']);
+  });
+});
