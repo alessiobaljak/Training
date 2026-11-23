@@ -1,6 +1,6 @@
 # PROGRESSION_RULES.md — soglie di progressione
 
-**In produzione `22f3d31` (rilascio F): progressione 4.1 + parte della 4.2** — R5-R7 §9, R10 R13 §10, R14 R15 R17 §11, D-19 b, R19 (PROGRAM_RULES §5), D-21 a, D-23 a, **R9b, R9c, B18**; R8 R11 R12 R16 in PROGRESS_REVIEW §6. Non ancora: R9, L30 (a), L32, `LEVA_MANUBRIO` + goblet, stacco rumeno, estensione tricipiti (T-32, T-34…T-36, rapporto `2026-11-21-training-b9-b10-m4.md`). **PROPOSTA 4.3 (2026-11-21c): R23** (§8, rapporto `2026-11-21-training-anelli-figure.md`). **PROPOSTA 4.4 (2026-11-22): R25** (§12). Motore: `engine/progression.ts`, `review.ts`, `ritest.ts`, `loading.ts`.
+**In produzione `22f3d31` (rilascio F): progressione 4.1 + parte della 4.2** — R5-R7 §9, R10 R13 §10, R14 R15 R17 §11, D-19 b, R19 (PROGRAM_RULES §5), D-21 a, D-23 a, **R9b, R9c, B18**; R8 R11 R12 R16 in PROGRESS_REVIEW §6. Non ancora: R9, L30 (a), L32, `LEVA_MANUBRIO` + goblet, stacco rumeno, estensione tricipiti (T-32, T-34…T-36, rapporto `2026-11-21-training-b9-b10-m4.md`). **PROPOSTA 4.3 (2026-11-21c): R23** (§8, rapporto `2026-11-21-training-anelli-figure.md`). **4.4 in codice `485877a` (GO quality, push in attesa): R25** (§12). **PROPOSTA 4.5 (2026-11-23): R25 rev., R26 (b)** (§12). Motore: `engine/progression.ts`, `review.ts`, `ritest.ts`, `loading.ts`.
 
 Ogni soglia è un numero, non un giudizio; `[PROPOSTA]` = la regola oggi non c'è.
 
@@ -284,16 +284,16 @@ il suo motivo; (4) tempo o pausa fermi per R19 ⇒ testo «tetto»; (5) cima ⇒
 
 L30 (a): «(6) fuori elenco» = `inherent` fuori da `LEVA_MANUBRIO` ⇒ `tetto`; dentro, peso mai scritto o fuori elenco ⇒ `manubrio` anche col tetto.
 
-## 12. R25 — Tenuta con tetto (S3 H1, verticale) `[PROPOSTA 4.4 — 2026-11-22]`
-Blocco `cappedHold`: parte al «Via», 5″ «Sali», bip a min e a max, conto fermo al **max**; valore
-**mai > max** («Ho mollato» = cronometro intero; dopo il segnale «Sì» = max, «No» = 1…max−1);
-`tempoRespected` ⇔ valore ≥ min. **Revisione**: «sopra il massimo» (R10a 1) si legge **«tutte al
-tetto»**, con R5 (coppia, ≥ 3 serie vere), R7, R13: senza, il blocco non sale mai. Fine seduta: 2 serie
-⇒ nessuna leva, testo suo. Discesa: tutte < min ⇒ `scendi-di-livello`; al gradino 1 testo suo, stato
-invariato. **`maxLevel` 4**: `adjacentLevel`, `varianteEsaurita`, `VariantPicker` del blocco si fermano
-al 4 ⇒ `leve-finite` con testo suo. Nessuna leva di tempo. **Difetto latente** (T-49): la scala `core`
-passa da secondi (1-3) a ripetizioni (4-6), e l'hollow hold S3 B3 salirebbe all'hanging knee raise a
-30-45″: `adjacentLevel` non attraversa un cambio di misura. Prove H.1-H.12: rapporto 2026-11-22.
+## 12. R25 — Tenuta con tetto (S3 H1) `[4.4 in codice 485877a, GO quality 11-23 · rev. 4.5 PROPOSTA 11-23]`
+Blocco `cappedHold`: parte al «Via», 5″ «Sali», conto fermo al **max**; valore **mai > max** («Ho mollato» =
+cronometro intero; dopo il segnale «Sì» = max, «No» = 1…max−1); `tempoRespected` ⇔ valore ≥ min. Revisione:
+«sopra il massimo» (R10a 1) si legge **«tutte al tetto»**, con R5, R7, R13. Fine seduta: nessuna leva, testo
+suo. Discesa: tutte < min ⇒ `scendi-di-livello`; al gradino 1 testo suo. `maxLevel` 4 ⇒ `leve-finite`. T-49:
+nessuna salita verso un gradino con un'altra misura (`core` 1-3 secondi, 4-6 ripetizioni). Prove H.1-H.12: 11-22.
+**Rev. 4.5** (rapporto `2026-11-23-training-verticale-seguito.md` §2-§4, T-51…T-53): gradino mostrato, giudicato
+e registrato = `min(stato, tettoDelBlocco)` (il più alto di `livelliNelBlocco`), mai verso l'alto; alla chiusura
+lo stato sopra si riscrive (discesa). Segnali: 0 `tick`, min `done`, max−5 `tick`, max **«Scendi» a tre note
+discendenti**, unico nell'app. Fine seduta `variant` in secondi ⇒ `cautelaSalitaInSecondi(min)`. **R26 (b)**: R7 dal rientro.
 
 ### Ordine di implementazione
-A-F in produzione (`22f3d31`). Resta: T-31 → T-32 → resto di T-33; T-34…T-36, T-37 (media lead), T-38…T-41 liberi; T-42…T-48 in un push solo; T-49 libero.
+A-F in produzione (`22f3d31`). Resta: T-31 → T-32 → resto di T-33; T-34…T-36, T-37 (media lead), T-38…T-41 liberi; T-42…T-49 in codice `485877a` (push in attesa, D-Q4); T-50…T-53 in un push, dopo quality (T-51 primo se l'hollow hold di Alessio è ≥ 4).

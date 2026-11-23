@@ -32,6 +32,7 @@ quelle che spettano ad Alessio e bloccano il lavoro.
 | D-Q3 | **Alessio, 2026-11-21: (a)** «Dead hang va bene così»: R21 basta per S7 su Z1. Lettura: sui blocchi `recordActual` «nessuna dose sopra il misurato», sei condizioni; Z1 parte solo al «Via» anche avanzando. B9 si chiude con 2c riscritto da quality. | PROGRAM_RULES §4, rapporto 11-21c §1 |
 | P-14 | **Alessio, 2026-11-21**: il rematore della Seduta 2 (A3) si fa **agli anelli**. Da me, dichiarato: stesso slug e nessuna migrazione; nome senza attrezzo («Rematore inverso»); scala `horizontal-pull` tutta agli anelli (gradino 1 «a 60°»); test agli anelli a 45° con la presa della seduta; varianti archiviate senza «TRX» (T-37). | rapporto 11-21c §2, EXERCISE_SCHEMA §3.6 |
 | L43 | **2026-11-21c, deciso da me** (domanda 3 di quality su `644bd8c`): (a), estesa a L14 e L42 come **R23**: ogni cambio di gradino porta la zavorra a 0 (T-38). `testAllaData` (domanda 5): `<` con ripiego sullo stesso giorno (T-39). | PROGRESSION §8, PROGRAM_RULES §8 |
+| D-24…D-26 | **Alessio, 2026-11-23**: D-24 (a) verticale in apertura della Seduta 3, 2 serie; D-25 sì, gradino 1 «Verticale a L, piedi al muro»; D-26 sì, H1 si ferma al gradino 4. In codice `485877a` (GO quality), push in attesa di D-Q4. | PROGRAM_RULES §9, rapporto 11-22 |
 | D-16 | **Decisa da Alessio il 2026-11-15** (alternativa): per un verdetto della revisione contano le ultime 2 sedute chiuse dell'esercizio allo stesso gradino e carico, entrambe negli ultimi 14 giorni, non la settimana di calendario. S4 non si allenta (≥ 2 sedute, ≥ 3 serie vere). Finestra ancorata alla fine della settimana rivista. training-quality: lettura di S4 OK (2026-11-15), riserva L15 ⇒ R12. | PROGRESS_REVIEW §6, rapporto `reports/2026-11-15-training.md` |
 
 ## Da decidere — spettano ad Alessio
@@ -98,22 +99,6 @@ per blocchi futuri con eccezioni nominate, o la ritiri?
 R1 si parte al massimo dal gradino del test (2) e si sale alla prima settimana
 con tutte le serie sopra 18. Ti va bene, o vuoi un gradino prescritto per
 blocco che permetta di partire dal 3?
-
-**D-24 · Dove va la verticale (2026-11-22).**
-- Opzioni:
-  - (a) apertura della Seduta 3, 2 serie, che arriva a 39:23;
-  - (b) apertura della Seduta 2, prima del pike, che arriva a 40:00 e a 55:03 al massimo, oltre
-    R19;
-  - (c) tutte e due.
-- **Raccomando (a).** Va detto prima: «salta» sulla scheda L15 toglie anche il pike push-up.
-
-**D-25 · Gradino 1 della verticale.**
-- «Plank a mani alte contro il muro» = mani a terra, piedi al muro all'altezza delle anche,
-  corpo a L?
-- **Raccomando sì**, e il nome «Verticale a L, piedi al muro» (deviazione dichiarata).
-
-**D-26 · Verticale libera fuori dall'app.** Il blocco H1 si ferma al gradino 4; i gradini 5-6 non si
-propongono né si scelgono a mano. **Raccomando sì.**
 
 **D-11 · Testi che parlano della forma del corpo.** Due `variantNote` collegano
 un esercizio alla silhouette e alla «vita sottile» (ADVICE D-06). Li riscrivo in

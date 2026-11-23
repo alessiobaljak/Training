@@ -99,8 +99,8 @@ figura debba mostrare. **Prime schede** (2026-11-21c, figure generate da testo):
 altri 31 (§5.6). Ogni scheda: partenza e arrivo, attrezzo e presa, angoli con tolleranza, vista,
 cosa deve vedersi, cosa mai, controllo di training-quality. Nessuna cita immagini d'archivio (RepDB, termine 5).
 2026-11-22: `handstand-l1` (gradino 1 della verticale, a L con i piedi al muro, 2 fotogrammi) e
-`oscillazioni-polsi`: `reports/2026-11-22-training-verticale.md` §5.1-5.2. La figura di oggi di
-`handstand-l1` è la posa del pike: fuori finché la nuova non è approvata (T-48).
+`oscillazioni-polsi`: `reports/2026-11-22-training-verticale.md` §5.1-5.2. 2026-11-23: gradini 2-4 (5.A `handstand-l2`
+= `verticale-al-muro`, 5.B, 5.C), `reports/2026-11-23-training-verticale-seguito.md`. Oggi la verticale è tutta nascosta.
 
 ### Proposte collegate alla verticale (2026-11-22, T-46, T-48)
 - `ProgressionStep.headDown`: `handstand` 1-6, `vertical-push` 1-6 (R1 riga 3, BOUNDARIES L15).
@@ -127,6 +127,6 @@ cosa deve vedersi, cosa mai, controllo di training-quality. Nessuna cita immagin
    gradino lo mostra. Se un esercizio cambia attrezzo con lo stesso slug, il suo **nome non nomina
    l'attrezzo**: il nome si legge anche sulle sedute vecchie, `variantLabel` invece resta quello
    scritto quel giorno (rematore inverso: TRX → anelli).
-7. **Una salita, una misura** (2026-11-22, PROPOSTA, T-49). Nessun blocco sale a un gradino che si
-   misura diversamente dall'esercizio: la scala `core` passa da secondi (1-3) a ripetizioni (4-6), e
-   l'hollow hold S3 B3 oggi salirebbe all'hanging knee raise a 30-45″.
+7. **Una salita, una misura** (T-49, in codice `485877a`). Nessun blocco sale a un gradino che si
+   misura diversamente dall'esercizio (`core`: secondi 1-3, ripetizioni 4-6). Rev. 11-23 (T-51): nemmeno
+   uno stato salvato si mostra oltre: si mostra e si giudica al gradino più alto del blocco.

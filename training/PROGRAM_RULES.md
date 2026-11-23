@@ -1,10 +1,8 @@
 # PROGRAM_RULES.md — regole deterministiche del programma
 
-Versione **programmi 1.0 — PROPOSTA del 2026-11-08, non approvata.**
-Aggiunte del 2026-11-12, `[PROPOSTA, programmi 2.0]`: R1 (§3), R2 (§2), R4 (§3).
-`[programmi 2.4]`: R20 (§2), R21 (§4), R9b, R9c (§8) in produzione `22f3d31`; R9a rev., R22 no.
-`[PROPOSTA 2.5 — 2026-11-21c]`: R21 rev. + S7 su Z1 (§4), rematore agli anelli (§3), `testAllaData` (§8).
-`[PROPOSTA 2.6 — 2026-11-22]`: R24 blocco H1 verticale in S3 (§9), R1 riga 3 rev. e ingresso (§3).
+Versioni: **1.0** (11-08) · **2.0** (11-12): R1, R2, R4 · **2.4**: R20, R21, R9b, R9c in produzione `22f3d31`
+(R9a rev., R22 no) · **2.5** (11-21c, PROPOSTA): R21 rev. + S7 su Z1, anelli, `testAllaData` · **2.6**: R24 H1,
+R1 riga 3 rev. e ingresso, in codice `485877a` (GO quality 11-23, push in attesa) · **2.7** (11-23, PROPOSTA): R26 (§9).
 Programma attivo: `src/data/circuit.ts` (4 circuiti). Archiviato: `src/data/program.ts`.
 
 ## 1. Il programma non si genera: si sceglie
@@ -76,7 +74,7 @@ Si valuta in ordine; la prima riga che si applica decide.
    altrimenti **1**. (Hip thrust S4 A1: `P=2` ⇒ 2. Verticale S3 H1: `P=2` a testa in basso ⇒ 1,
    lo slancio del 2 non lo misura nessun test. I gradini 1-2 delle scale senza test non sono mai
    monopodalici né solo eccentrici.) **Ingresso** (2.6): finché nessuna seduta chiusa ha una
-   voce di `circuito-3/H1`, vale R1 anche con uno stato salvato (lo Shadow). `headDown`: R24.
+   voce di `circuito-3/H1`, vale R1 anche con uno stato salvato (lo Shadow). `headDown`: R24. Dopo «Salta»: R26.
 4. `P < Lt` ⇒ `P` (scelta voluta della scheda: dip su panca).
 5. Misura del test diversa da quella dell'esercizio ⇒ `P` (invariato).
 6. Nessun risultato, risultato «non eseguito» (R4), o `M ≤ 0` ⇒ il primo
@@ -282,16 +280,19 @@ non interrompe la pausa e non conta fra le 4. Bozza: si giudica su `draft.date`.
 
 Prove 9.1-9.11 e 9.16 (base: ultima chiusa `circuito-2` il 2026-03-02): `ARCHIVE.md`.
 
-## 9. R24 — Blocco H1 «Abilità», verticale al muro `[PROPOSTA 2.6 — 2026-11-22, D-24…D-26 aperte]`
+## 9. R24 — Blocco H1 «Abilità», verticale al muro `[2.6 in codice 485877a; D-24 a, D-25 sì, D-26 sì]`
 
-Richiesta di Alessio 2026-11-22. **S3, primo blocco** dopo il riscaldamento, da fresco (come la skill
-dello Shadow). `verticale-al-muro`, **2 × 20-30″**, `isometrico`, RIR 1-2, `superset` giro **60″**,
-blocco **45″**, niente `workSeconds` (stima 25″ a serie = 5″ «Sali» + 20″), `maxLevel` 4,
-`cappedHold` (PROGRESSION R25), note per gradino 1-4, `pauseTasks.H` «in ginocchio, poi in piedi».
-Riscaldamento S3: + «Oscillazioni dei polsi in quadrupedia» 10 in 20″ dopo le circonduzioni.
-**Durate**: S3 +185″ ⇒ 39:23 (massimo R20 52:35); S2 torna la più corta (la nota della scheda torna
-vera, via la sua `DeviazioneNota`), S4 la più lunga di 20″. Volume: spalle 15,5, core 17,5.
-**`headDown`** (`ProgressionStep`): `handstand` 1-6, `vertical-push` 1-6 (R1 riga 3, BOUNDARIES L15).
-Deviazioni: `BLOCCHI_AGGIUNTI` (S3 H1, minuti 35 → 39), `DEVIAZIONI_RISCALDAMENTO`, gradino 1 se D-25.
-Scartate: S2 (40:00, 55:03 oltre R19, prima del pike), riscaldamento ×4, pausa di blocco. T-42…T-48 in
-un push solo. Testi, prove H.1-H.12: `reports/2026-11-22-training-verticale.md`.
+**S3, primo blocco**, da fresco. `verticale-al-muro` **2 × 20-30″**, `isometrico`, RIR 1-2, giro **60″**,
+blocco **45″**, stima 25″ a serie, `maxLevel` 4, `cappedHold` (PROGRESSION R25), note per gradino 1-4,
+`pauseTasks.H` «in ginocchio, poi in piedi»; polsi nel riscaldamento della S3. S3 39:23 (massimo 52:35); S2
+la più corta, S4 la più lunga. Volume: spalle 15,5, core 17,5. **`headDown`**: `handstand` 1-6,
+`vertical-push` 1-6 (R1 riga 3, L15). Deviazioni, scartate, testi, prove H.1-H.12: rapporto 2026-11-22.
+
+### R26 — Rientro dopo «Salta» `[PROPOSTA 2.7 — 2026-11-23, T-50]` (L52, L55)
+Storico `inversioniStorico` (`{data, ok | salta}`, solo in aggiunta). `rientro` = primo `ok` dopo l'ultimo
+`salta`. (a) Blocchi a testa in giù (S2 A1, S3 H1): finché nessuna seduta chiusa con data ≥ `rientro` ha la
+loro voce, gradino **1**, scritto alla chiusura (discesa, niente cancelli né R13). (b) R7 dal rientro
+(PROGRESSION §12). (c) Test a testa in giù «non previsto» nei giri fino alla prima seduta chiusa con
+l'esercizio dopo il rientro. (d) **I giri chiusi restano chiusi**: esclusi del giorno D = unione delle scelte
+in vigore durante D, più (c). (e) «Riattiva» apre subito la scheda di L15, con «Solo con l'ok di un medico»;
+nessun gesto riporta la scelta a `null`. Prove V.1-V.11: rapporto `2026-11-23-training-verticale-seguito.md` §1.

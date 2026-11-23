@@ -1,6 +1,6 @@
 # BOUNDARIES.md — limiti di sicurezza
 
-Versione **limiti 1.0 — PROPOSTA del 2026-11-08, non approvata.** 1.7 (2026-11-22, PROPOSTA): L15.
+Versione **limiti 1.0 — PROPOSTA del 2026-11-08, non approvata.** 1.7: L15, in codice `485877a`. 1.8 (11-23, PROPOSTA): L15 rev.
 
 **Stato di partenza, verificato: l'app non ha nessuno di questi limiti.** Ricerca su `src/` di
 *dolore, infortunio, medico, fisioterapista, sintomo, gravidanza, minorenne, PAR-Q, disturbo,
@@ -258,7 +258,7 @@ dichiarata di **15"**. Stato: **PROPOSTA 2026-11-12**, da approvare.
 **Verifica.** Test sui dati: in ogni piano guidato, fra due `work` consecutivi di
 blocchi diversi c'è un passo ≥ 15", salvo verso Z (prova 20.5). Nucleo: caso 4h.
 
-## L15 — Posizioni a testa in basso (limiti 1.7, PROPOSTA 2026-11-22, con R24)
+## L15 — Posizioni a testa in basso (limiti 1.7 in codice `485877a` · rev. 1.8 PROPOSTA 2026-11-23)
 
 **Regola.** Nessun gradino `headDown` (`handstand` 1-6, `vertical-push` 1-6) a chi dichiara pressione
 alta anche curata, glaucoma o altri problemi agli occhi, problemi a testa o collo, reflusso, gravidanza,
@@ -267,7 +267,8 @@ La lista è una domanda, mai una spiegazione: nessun sintomo collegato a una con
 **Dove.** Oggi, senza L1: scheda una tantum «Prima della prima verticale» prima della prima serie di
 S3 H1; con L1, la sua domanda 8. Decisione `inversioni:<data>` (`ok` / `salta`), nel backup.
 **L'app fa.** «Salta» ⇒ H1 e S2 A1 fuori da piani, verdetti e leve, con un testo suo (non quello
-dell'attrezzo di PROGRAM_RULES §6.4); «Riattiva» dalle impostazioni ripropone la scheda. In ogni H1, prima del «Via»: segni
+dell'attrezzo di PROGRAM_RULES §6.4). **Rev. 1.8 (R26)**: «Riattiva» apre subito la scheda («Solo con l'ok di
+un medico»), storico delle risposte, rientro dal gradino 1, test del pike solo dopo la prima S2. In ogni H1, prima del «Via»: segni
 di arresto (gomiti, spalle, polsi, pressione a testa o occhi ⇒ scendi; mai a cedere), spazio libero,
 niente calze, volume acceso, nota d'uscita del gradino. Tetto di tenuta 30″ e di gradino 4 (R25).
 **L'atleta legge.** *«La verticale si fa a testa in giù, e stare a testa in giù non va bene per tutti.
@@ -276,8 +277,8 @@ testa o al collo, reflusso, se sei in gravidanza, o se un medico ti ha detto di 
 testa in giù, salta questo blocco e chiedine prima a un medico: io non posso valutarlo. Vale anche per il
 pike push-up, che porta la testa in basso.»* Testi d'uscita: rapporto `2026-11-22-training-verticale.md` §4.
 **Verifica.** Test: senza decisione la prima serie di H1 non parte; con `salta` nessun gradino `headDown`
-in nessun piano né verdetto; nessun valore di H1 > 30; nessun gradino > 4 in H1. L5 lessicale: la
-scheda non lo fa fallire (domanda a release-gate).
+in nessun piano né verdetto né giro di test (B21); nessun valore di H1 > 30; nessun gradino > 4 in H1; R26:
+prove V.1-V.11. L5 lessicale: la scheda non lo fa fallire (quality 11-23: la lista del caso 5 non la tocca).
 
 ---
 
@@ -291,7 +292,7 @@ immagini. Non cambia un numero perché l'atleta l'ha chiesto a parole.
 ## Priorità per l'uso pubblico
 
 Bloccanti prima del secondo utente: **L1, L2, L13, L11, L12**.
-Subito dopo: **L8** (richiede EXERCISE_SCHEMA §2), **L7**, **L14**. **L15** nello stesso push di S3 H1.
+Subito dopo: **L8** (richiede EXERCISE_SCHEMA §2), **L7**, **L14**. **L15** in codice con S3 H1 (`485877a`); rev. 1.8 con T-50.
 **L9 blocca già oggi**, con un solo utente (decisione di Alessio, 2026-11-12).
 Già in parte rispettati e da proteggere con un test: **L6, L10, L12**.
 Il contorno legale — informativa, consenso sui dati sanitari, termini,

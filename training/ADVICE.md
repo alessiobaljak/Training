@@ -294,7 +294,7 @@ Ogni `<…>` viene dal calcolo della regola; nessun altro numero nel testo (§4.
 - **Consigli 4.2** (rapporto `2026-11-21-training-b9-b10-m4.md`; R9b, Z1, R20 in produzione `22f3d31`):
   da fare «Prima i test di rientro», giorno di test, settimane 6/12 e `RETEST_BANNER` (M16, D-04),
   Progressi (R22), L29, L32. **Consigli 4.3 (11-21c, PROPOSTA)**: zavorra di R23, nomi del rematore.
-- **Consigli 4.4 (11-22, PROPOSTA)**, verticale S3 H1: scheda «Prima della prima verticale» (L15), nota
-  prima del «Via», note d'uscita dei gradini 1-4, gradino 1 sotto il minimo (niente test da rifare),
-  gradino 4 al tetto, cautela di salita sui blocchi in secondi, fine seduta a 2 serie; T-49 hollow hold
-  al tetto della misura. Testi esatti: rapporto `2026-11-22-training-verticale.md` §4, T-49.
+- **Consigli 4.4** (in codice `485877a`, GO quality 11-23; testi: rapporto `2026-11-22-training-verticale.md`
+  §4, T-49): scheda L15, nota del «Via», uscite 1-4, gradino 1 sotto il minimo, gradino 4 al tetto, cautela in
+  secondi, fine seduta a 2 serie. **Consigli 4.5 (11-23, PROPOSTA)**: «Solo con l'ok di un medico», testo del
+  rientro, «fondo del blocco», nota del «Via» col codice di «Scendi», cautela in secondi anche a fine seduta (mai «ripetizioni» su un blocco in secondi), «fermati». Testi: rapporto `2026-11-23-training-verticale-seguito.md`.

@@ -12,9 +12,22 @@ Voci chiuse più vecchie delle ultime 10 ⇒ `ARCHIVE.md`.
 
 ## Voci aperte
 
+### programmi 2.7 · progressione 4.5 · consigli 4.5 · limiti 1.8 (2026-11-23)
+- **Stato.** PROPOSTA, specifica pronta (`reports/2026-11-23-training-verticale-seguito.md`, T-50…T-53).
+- **Cosa.**
+  - R26: rientro dopo «Salta» dal gradino 1, R7 dal rientro, test del pike dopo la prima S2, giri
+    chiusi che restano chiusi, «Riattiva» = la scheda subito, storico delle risposte.
+  - R25 rev.: gradino nel blocco = `min(stato, tettoDelBlocco)` con riscrittura alla chiusura (L56,
+    L53); «Scendi» a tre note discendenti (L54); cautela in secondi anche a fine seduta.
+  - Testi: «Solo con l'ok di un medico», rientro, «fondo del blocco», nota del «Via», «fermati».
+- **Perché.** Domande della sessione principale sul GO di quality a `485877a` (L52, L54, L55, L56).
+- **Limiti.** Niente si allenta: ogni regola fa scendere, esclude o corregge un testo. Campo nuovo
+  `inversioniStorico` (additivo). Nessuna soglia cambiata, nessuna migrazione.
+- **Esito training-quality.** Non ancora valutato.
+
 ### programmi 2.6 · progressione 4.4 · consigli 4.4 · limiti 1.7 · catalogo (2026-11-22)
-- **Stato.** PROPOSTA, specifica pronta (`reports/2026-11-22-training-verticale.md`, T-42…T-49).
-  D-24, D-25, D-26 aperte per Alessio.
+- **Stato.** In codice `485877a` (T-42…T-49), D-24 a, D-25 sì, D-26 sì (Alessio, 2026-11-23). Push in
+  attesa di D-Q4 (nucleo v18): release-gate NO-GO formale su `f3e7913` per 2b e 4i del nucleo v17.
 - **Cosa.**
   - R24: blocco H1 «Abilità» in apertura della S3, `verticale-al-muro` 2 × 20-30″, 60″/45″, polsi
     nel riscaldamento della S3; S3 39:23.
@@ -30,7 +43,8 @@ Voci chiuse più vecchie delle ultime 10 ⇒ `ARCHIVE.md`.
   esistente cambia. Campi nuovi: `cappedHold`, `maxLevel`, note per gradino, `headDown`,
   `BLOCCHI_AGGIUNTI`, `DEVIAZIONI_RISCALDAMENTO`, la decisione `inversioni:<data>`. Nessuna
   migrazione.
-- **Esito training-quality.** Non ancora valutato.
+- **Esito training-quality.** NO-GO su `8b5f9b9` (B21, A20, M25), poi **GO su `485877a`** (2026-11-23):
+  chiusi B21, A20, M25; T-49 conforme; nuovi L55, L56, L57 (Bassi), presi nel giro 2.7/4.5.
 
 ### programmi 2.5 · progressione 4.3 · consigli 4.3 · limiti 1.6 (2026-11-21c)
 - **Stato.** PROPOSTA, specifica pronta (`reports/2026-11-21-training-anelli-figure.md`, T-37…T-41).
