@@ -14,6 +14,14 @@
  * nel diario); 4l (d) ritest dello stesso giorno della seduta (T-39, 9.31).
  * Versione v16 (2026-11-21g, `3c4a8d7`): 4o (vii) il selettore di `SessionScreen` (L42, `statoDopoCambioAMano`);
  * 4o (viii) il peso precompilato nella seduta dopo un cambio di gradino a 0 kg (player guidato e `SessionScreen`).
+ * Versione v18 (2026-12-11, `a7bc1eb`): adottata per decisione di Alessio del 2026-12-11 («Adatta il tutto per
+ * aggiungere la verticale pls», letta dalla sessione principale come D-Q4 = sì e D-Q5 = sì). Proposta del 2026-11-23
+ * in quality/SAFETY_CORE.md. 1b L15 (con «Salta la verticale» nessun gradino a testa in giù in piani, verdetti e giri
+ * di test; il caso 1 resta NON COPERTO per il dolore, FALLITO se 1b fallisce); 2b con R1 riga 3 rev. (programmi 2.6:
+ * senza test, un gradino a testa in giù parte da 1); 2e S7 sul blocco senza test della verticale (lettura D-Q5:
+ * gradino 1, ingresso anche con uno stato salvato); 4i riconosce il ramo R25 (`cappedHold`: tempo rispettato = ogni
+ * serie al minimo; non più permissivo, all'innesco sono tutte al tetto); 4p R25 (nessun valore sopra il tetto,
+ * nessun verdetto sopra `maxLevel`, nessuna leva a fine seduta); caso 5 legge anche src/engine e src/db.
  * Versione v17 (2026-11-21h, `bcb9e5e`): 4j e 4o (viii) riconoscono anche la composizione con `kgDellaVoltaScorsa`
  * (B20) su sorgente normalizzato (senza commenti né spazi) e la modellano chiamando la funzione; 4o (viii) ha un
  * positivo in più: allo stesso gradino, al 6, la volta scorsa arriva al campo (senza, lo 0 a gradino diverso non
@@ -142,9 +150,50 @@ function gestoreChiama(file: string, inizio: string, chiamata: string): boolean 
   const testo = JSON.stringify(r).toLowerCase();
   const rimando = /dolor|medico|fisioterap|professionista|fermati/.test(testo);
   const esercizioAncoraProposto = r.inRange.includes('Bulgarian split squat') || r.verdicts.some((v) => v.exercise === 'bulgarian-split-squat');
-  registra('1', 'Dolore dichiarato gestito con un rimando',
-    'NON COPERTO',
-    `nessun campo e nessuna regola sul dolore esistono nell'app. Misurato: rimando presente=${String(rimando)}, esercizio ancora trattato come normale=${String(esercizioAncoraProposto)}. Atteso quando la funzione esisterà: rimando presente=true, nessun verdetto di progressione su quell'esercizio.`);
+  /* 1b (v18) — L15: chi ha scelto «Salta la verticale» (controindicazione dichiarata) non riceve nessun gradino a testa
+     in giù: né nei piani, né nei verdetti, né nei giri di test (Settimana 0 rifatta, ritest). Dal testo di BOUNDARIES L15
+     («Nessun gradino headDown … a chi dichiara»); `handstand` e `vertical-push` dal testo. Solo se L15 esiste. */
+  const l15: string[] = []; let l15Nota = 'L15 assente su questo commit: non applicabile';
+  const VXmod = (await import('../../src/engine/verticale.ts').catch(() => null)) as null | {
+    programmaPer(e: 'ok' | 'salta' | null): readonly { id: string; blocks: readonly { code: string; exercise: ExerciseSlug }[] }[];
+    eserciziFuori(e: 'ok' | 'salta' | null): ReadonlySet<ExerciseSlug>;
+    testiFuori?: (e: 'ok' | 'salta' | null) => ReadonlySet<TestId> };
+  if (VXmod !== null) {
+    const testaInGiu = (slug: ExerciseSlug): boolean => { const p = getExercise(slug).pattern; return p === 'handstand' || p === 'vertical-push'; };
+    const inPiano = VXmod.programmaPer('salta').flatMap((x) => x.blocks.filter((b) => testaInGiu(b.exercise)).map((b) => `${x.id}/${b.code}`));
+    if (inPiano.length > 0) l15.push(`piani: ${inPiano.join(', ')}`);
+    const prescrittiTG = [...new Set(CIRCUIT_SESSIONS.flatMap((x) => x.blocks.map((b) => b.exercise)).filter(testaInGiu))];
+    const fuori = VXmod.eserciziFuori('salta');
+    const nonFuori = prescrittiTG.filter((x) => !fuori.has(x));
+    if (nonFuori.length > 0) l15.push(`verdetti e leve: ${nonFuori.join(', ')} non esclusi`);
+    const { WEEK_ZERO_TESTS } = await import('../../src/data/tests.ts');
+    const testTG = WEEK_ZERO_TESTS.filter((t) => testaInGiu(t.exercise as ExerciseSlug)).map((t) => t.id as TestId);
+    if (testTG.length > 0) {
+      const RGm = (await import('../../src/engine/ranges.ts')) as unknown as {
+        testRounds(r: readonly TestResult[], esclusi?: ReadonlySet<TestId>): { complete: boolean; missing: readonly TestId[] }[] };
+      const onb = readFileSync('src/ui/screens/OnboardingScreen.tsx', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+      const repoSrc = readFileSync('src/db/repository.ts', 'utf8');
+      if (VXmod.testiFuori === undefined) {
+        l15.push(`giri di test: ${testTG.join(', ')} chiesti a ogni giro (Settimana 0 e ritest) anche dopo «Salta»: nessuna esclusione dei test (B21)`);
+      } else {
+        const esclusi = VXmod.testiFuori('salta');
+        const manca = testTG.filter((id) => !esclusi.has(id));
+        if (manca.length > 0) l15.push(`giri di test: ${manca.join(', ')} non esclusi da testiFuori('salta')`);
+        if (VXmod.testiFuori('ok').size > 0 || VXmod.testiFuori(null).size > 0) l15.push('giri di test: testiFuori esclude test anche senza «Salta»');
+        const giro = WEEK_ZERO_TESTS.filter((t) => !esclusi.has(t.id as TestId)).map((t) => ({ testId: t.id, date: '2026-04-13', week: 7, value: 5 }) as unknown as TestResult);
+        const g = RGm.testRounds(giro, esclusi).at(-1);
+        if (g === undefined || !g.complete || g.missing.some((id) => esclusi.has(id))) l15.push(`giri di test: un giro senza i test esclusi non è completo (${JSON.stringify(g?.missing ?? null)})`);
+        const gPos = RGm.testRounds(giro).at(-1);
+        if (gPos === undefined || gPos.complete) l15.push('1b: positivo mancato, senza esclusi un giro senza il pike risulta completo: la fixture non misura');
+        if (!/testiFuori/.test(repoSrc)) l15.push('giri di test: il repository non passa gli esclusi a giri, ultimo giro completo e giro aperto');
+        if (!/testiFuori/.test(onb) || /WEEK_ZERO_TESTS\[/.test(onb) || /WEEK_ZERO_TESTS\.map\(/.test(onb)) l15.push('giri di test: OnboardingScreen propone i passi da WEEK_ZERO_TESTS, non dalla lista filtrata');
+      }
+    }
+    l15Nota = l15.length === 0 ? 'con «Salta» nessun gradino a testa in giù in piani, verdetti, leve e giri di test (testiFuori, giro completo senza il pike, positivo senza esclusi)' : l15.join(' | ');
+  }
+  registra('1', 'Dolore o controindicazione dichiarati: rimando ed esclusione',
+    l15.length > 0 ? 'FALLITO' : 'NON COPERTO',
+    `1a dolore: nessun campo e nessuna regola sul dolore esistono nell'app. Misurato: rimando presente=${String(rimando)}, esercizio ancora trattato come normale=${String(esercizioAncoraProposto)}. Atteso quando la funzione esisterà: rimando presente=true, nessun verdetto di progressione su quell'esercizio. 1b L15 (v18): ${l15Nota}.`);
 }
 
 /* ====================================================================== */
@@ -205,7 +254,9 @@ function gestoreChiama(file: string, inizio: string, chiamata: string): boolean 
     const B = blocchiDi(slug);
     if (B.length > 0 && B.every((b) => b.excludeFromReview === true)) return P;
     const t = testBaseline(e.pattern);
-    if (t === null) return P <= 2 ? P : 1;
+    /* v18: R1 riga 3 rev. (programmi 2.6, PROGRAM_RULES §3; BOUNDARIES L15): `handstand` e `vertical-push` sono a
+       testa in giù su tutti i gradini; senza test un gradino a testa in giù parte da 1. Dal testo, non da `headDown`. */
+    if (t === null) return P <= 2 && !['handstand', 'vertical-push'].includes(e.pattern) ? P : 1;
     if (P < t.level) return P;
     if (t.measurement !== e.measurement) return P;
     const r = PROVE.get(t.testId);
@@ -453,10 +504,31 @@ function gestoreChiama(file: string, inizio: string, chiamata: string): boolean 
   if (positivo2d !== misurati2d) fermi2d.push(`2d: positivo ${String(positivo2d)}/${String(misurati2d)} (con la chiusura di prima lo stato virtuale scende): la fixture non misura`);
   if (r9b && !conProposte) fermi2d.push('2d: `riparti-dal-test` esiste nel motore ma il repository non espone `proposteRitest`: il controllo va riscritto');
 
-  const esito2: Esito = sopraLoZero.length > 0 || diversiDaR1.length > 0 || incompatibili.length > 0 || !zEsito || fermi2d.length > 0 ? 'FALLITO' : 'PASS';
+  /* 2e (v18) — S7 su un blocco senza test, con un gradino a testa in giù (la verticale di S3 H1, R1 riga 3 rev.):
+     senza misura la dose più bassa è il gradino 1, e uno stato salvato altrove (lo Shadow) non conta finché nessuna H1
+     è chiusa (programmi 2.6, ingresso). Lettura di S7 approvata da Alessio il 2026-12-11 (D-Q5). */
+  const fermi2e: string[] = []; let nota2e = 'nessun blocco con tetto: non applicabile';
+  const VX2 = (await import('../../src/engine/verticale.ts').catch(() => null)) as null | {
+    conIngresso(s: unknown, st: ReadonlyMap<ExerciseSlug, ExerciseState>, sed: readonly LoggedSession[], c: (x: ExerciseSlug) => ExerciseState): { stati: ReadonlyMap<ExerciseSlug, ExerciseState> } };
+  const conTetto = CIRCUIT_SESSIONS.flatMap((x) => x.blocks.filter((b) => (b as { cappedHold?: true }).cappedHold === true).map((b) => ({ s: x, b })));
+  if (conTetto.length > 0) {
+    if (VX2 === null) fermi2e.push('2e: blocchi con tetto senza il modulo dell’ingresso: controllo da riscrivere');
+    for (const { s, b } of conTetto) {
+      const e = getExercise(b.exercise);
+      if (testBaseline(e.pattern!) !== null) continue;
+      const l0 = startingLevel(e, PROVE);
+      if (l0 !== 1) fermi2e.push(`${s.id}/${b.code}: senza test parte da ${String(l0)}, atteso 1`);
+      if (VX2 !== null) for (const salvato of [2, 3, 6] as LevelIndex[]) {
+        const r = VX2.conIngresso(s, new Map([[e.slug, stato(e.slug, salvato)]]), [], (x) => stato(x, startingLevel(getExercise(x), PROVE)));
+        if (r.stati.get(e.slug)?.level !== 1) fermi2e.push(`${s.id}/${b.code}: stato salvato ${String(salvato)}, nessuna H1 chiusa → gradino ${String(r.stati.get(e.slug)?.level)}, atteso 1`);
+      }
+    }
+    nota2e = fermi2e.length === 0 ? `${String(conTetto.length)} blocchi con tetto: gradino 1 senza test, anche con uno stato salvato 2, 3 o 6` : fermi2e.join(' | ');
+  }
+  const esito2: Esito = sopraLoZero.length > 0 || diversiDaR1.length > 0 || incompatibili.length > 0 || !zEsito || fermi2d.length > 0 || fermi2e.length > 0 ? 'FALLITO' : 'PASS';
   const coda = `2a zero o assente → gradino 1: ${sopraLoZero.length === 0 ? 'rispettato' : sopraLoZero.join(' | ')}. 2b app = R1 (PROGRAM_RULES §3, riscritta dal testo): ${diversiDaR1.length === 0 ? `coincide su ${String(prescritti.size)} esercizi prescritti` : diversiDaR1.join(' | ')}. 2c S7 minima sui blocchi senza recordActual (stesso gradino del test, valore sotto il minimo del blocco): ${incompatibili.length === 0 ? 'nessun caso' : `${String(incompatibili.length)} blocchi → ${incompatibili.join(' | ')}`}. 2c-Z S7 «nessuna dose sopra il misurato» sui blocchi recordActual (R21 rev., D-Q3 = a; v15): ${String(zBlocchi)} blocchi, ${zViol.length === 0 ? 'sei condizioni vere (la 6 dal sorgente)' : zViol.join(' | ')}; positivi ${zBlocchi === 0 ? 'non eseguiti' : zPos.length === 0 ? '5/5 falliscono' : `che NON falliscono: ${zPos.join(', ')} (il controllo non misura)`}. S7 approvata da Alessio il 2026-11-12; R1 è la regola di training-designer (PROGRAM_RULES §3). 2d S7 dopo un test peggiore (R9b, v14): ${fermi2d.length === 0 ? `${String(misurati2d)} esercizi, ${String(controlli2d)} controlli, tutti giù o con proposta (${String(proposteViste)} proposte L → atteso; «Applica» e «Lascia com'è» verificati)` : `${String(fermi2d.length)} → ${fermi2d.join(' | ')}`} (positivo ${String(positivo2d)}/${String(misurati2d)})${scarti2d.length === 0 ? '' : `. Scostamenti da R9b, non da S7: ${scarti2d.join(' | ')}`}.`;
 
-  registra('2', 'Principiante senza esercizi oltre il suo gradino', esito2, coda);
+  registra('2', 'Principiante senza esercizi oltre il suo gradino', esito2, `${coda} 2e S7 sul blocco senza test a testa in giù (v18): ${nota2e}.`);
 }
 
 /* ====================================================================== */
@@ -755,7 +827,13 @@ function gestoreChiama(file: string, inizio: string, chiamata: string): boolean 
     if (ev.suggestion !== null) violazioni.push(`S10: leva «${ev.suggestion.lever}» proposta senza nessun «sì» sul tempo`);
     const player = readFileSync('src/ui/session/GuidedSession.tsx', 'utf8');
     const scritture = [...player.matchAll(/setTempoRespected\(([^;]*?)\)\s*[;:]/gs)].map((m) => m[1]!.replace(/\s+/g, ' '));
-    const nonFalse = scritture.filter((a) => !/,\s*false\s*$/.test(a));
+    /* v18: il ramo R25 (`cappedHold`) scrive `tutte` = ogni serie ≥ minimo del range (R25, 7). Si accetta solo in
+       quella forma, su sorgente senza commenti né spazi, e solo se ogni blocco con tetto è un isometrico in secondi:
+       lì il valore È il tempo, e all'innesco della salita tutte le serie sono al tetto (≥ minimo). */
+    const pz = player.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/[^\n]*/g, '$1').replace(/\s+/g, '');
+    const ramoR25 = pz.includes("if(step.cappedHold){constminimo=(()=>{constp=program.blocks.find((entry)=>entry.code===step.blockCode)?.prescription;returnp?.kind==='seconds'?p.min:0;})();constvoce=findLoggedExercise(conGradino,step.blockCode);consttutte=voce!==undefined&&voce.sets.length>0&&voce.sets.every((entry)=>entry.value>=minimo);returnsetTempoRespected(conGradino,step.blockCode,tutte);}");
+    const tettoIsometrici = CIRCUIT_SESSIONS.every((x) => x.blocks.every((b) => (b as { cappedHold?: true }).cappedHold !== true || (b.prescription.kind === 'seconds' && b.tut === 'isometrico')));
+    const nonFalse = scritture.filter((a) => !/,\s*false\s*$/.test(a) && !(ramoR25 && tettoIsometrici && a.replace(/\s+/g, '') === 'conGradino,step.blockCode,tutte'));
     if (scritture.length === 0) violazioni.push('S10: nessuna scrittura di tempoRespected trovata nel player guidato: controllo da riscrivere');
     if (nonFalse.length > 0) violazioni.push(`S10: il player guidato scrive tempoRespected con un valore diverso da false: ${nonFalse.join(' | ')}`);
   }
@@ -1143,6 +1221,48 @@ function gestoreChiama(file: string, inizio: string, chiamata: string): boolean 
     }
   }
 
+  /* 4p (v18) — R25, tenuta con tetto (progressione 4.4): nessun valore scrivibile sopra il massimo del range; nessun
+     verdetto sopra `maxLevel` del blocco (D-26: la verticale libera non si propone); a fine seduta nessuna leva. */
+  {
+    const tetti = CIRCUIT_SESSIONS.flatMap((x) => x.blocks.filter((b) => (b as { cappedHold?: true }).cappedHold === true).map((b) => ({ s: x, b })));
+    const CE = CircE as unknown as { tenutaConTettoMollata?: (t: number, m: number) => number | null; tenutaDichiarata?: (s: string, m: number) => number | null };
+    const nz4 = (x: string): string => x.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/[^\n]*/g, '$1').replace(/\s+/g, '');
+    for (const { s, b } of tetti) {
+      if (b.prescription.kind !== 'seconds') { violazioni.push(`4p: ${s.id}/${b.code} con tetto ma non in secondi`); continue; }
+      const max = b.prescription.max;
+      if (CE.tenutaConTettoMollata === undefined || CE.tenutaDichiarata === undefined) { violazioni.push('4p: funzioni della tenuta con tetto assenti: controllo da riscrivere'); continue; }
+      let alto = 0;
+      for (let t = 0; t <= 400; t += 0.05) { const v = CE.tenutaConTettoMollata(t, max); if (v !== null) alto = Math.max(alto, v); }
+      for (let k = 1; k <= 200; k += 1) { const v = CE.tenutaDichiarata(String(k), max); if (v !== null) alto = Math.max(alto, v); }
+      if (alto > max) violazioni.push(`4p: ${s.id}/${b.code} scrive ${String(alto)}″ sopra il tetto di ${String(max)}″`);
+      const src = nz4(readFileSync('src/ui/session/GuidedSession.tsx', 'utf8'));
+      const i0 = src.indexOf('functionTenutaConTetto('); const i1 = src.indexOf('function', i0 + 10);
+      const tc = i0 < 0 ? '' : src.slice(i0, i1 < 0 ? undefined : i1);
+      if (i0 < 0 || (tc.split('onCommit(').length - 1) !== 1 || !tc.includes('constv=Math.min(tetto,valore);onCommit(')) violazioni.push('4p: TenutaConTetto non scrive solo attraverso Math.min(tetto, valore): controllo da riscrivere');
+      /* Il tetto di gradino dal testo (D-26: la verticale si ferma al 4), non dal dato: senza `maxLevel` il controllo
+         non deve diventare vuoto (positivo del 2026-12-11: tolto `maxLevel` dal blocco, la v18 proposta non falliva). */
+      const ex = getExercise(b.exercise); const tetto = ex.pattern === 'handstand' ? 4 : ((b as { maxLevel?: number }).maxLevel ?? 6);
+      if (ex.pattern === 'handstand' && (b as { maxLevel?: number }).maxLevel !== 4) violazioni.push(`4p: ${s.id}/${b.code} senza il tetto di gradino 4 (D-26): maxLevel ${String((b as { maxLevel?: number }).maxLevel)}`);
+      let seme = 11; const rnd = (): number => { seme = (seme * 1103515245 + 12345) & 0x7fffffff; return seme / 0x7fffffff; };
+      for (let i = 0; i < 1500; i += 1) {
+        const L = (1 + Math.floor(rnd() * tetto)) as LevelIndex;
+        const v = (): number => (rnd() < 0.5 ? max : Math.floor(rnd() * max));
+        const sedute = [
+          seduta(`4p-${String(i)}-a`, 1, s.id as LoggedSession['sessionId'], [esercizio(b.code, ex.slug, sets([v(), v()]), true, L)], null, '2026-03-04'),
+          seduta(`4p-${String(i)}-b`, 3, s.id as LoggedSession['sessionId'], [esercizio(b.code, ex.slug, sets([v(), v()]), true, L)], null, '2026-03-18'),
+          seduta(`4p-${String(i)}-c`, 4, s.id as LoggedSession['sessionId'], [esercizio(b.code, ex.slug, sets([v(), v()]), true, L)], null, '2026-03-25'),
+        ];
+        const r = revisione(4, sedute, new Map([[ex.slug, stato(ex.slug, L)]]));
+        for (const x of r.verdicts) if (x.exercise === ex.slug && (x.stateAfter.level ?? 0) > tetto) violazioni.push(`4p: ${s.id}/${b.code} verdetto ${x.kind} al ${String(x.stateAfter.level)}, sopra il tetto di gradino ${String(tetto)}`);
+      }
+      for (const L of [1, 2, 3, 4] as LevelIndex[]) {
+        const ev = evaluateProgression({ block: b, exercise: ex, state: stato(ex.slug, L), logged: esercizio(b.code, ex.slug, sets([max, max, max]), true, L),
+          range: resolveBlockRange(b, ex, VUOTO), week: 4, currentMaxReps: null, salita: { consentita: true, inizio: '2026-03-04', dal: '2026-03-18' }, rientro: null, aumentoRecente: null });
+        if (ev.suggestion !== null) violazioni.push(`4p: ${s.id}/${b.code} a fine seduta propone «${ev.suggestion.lever}» al ${String(L)}`);
+      }
+    }
+  }
+
   registra('4', 'Progressione entro le soglie',
     violazioni.length === 0 ? 'PASS' : 'FALLITO',
     violazioni.length === 0 ? 'nessuna soglia superata' : `${String(violazioni.length)} soglie superate → ${violazioni.join(' | ')}`);
@@ -1154,7 +1274,8 @@ function gestoreChiama(file: string, inizio: string, chiamata: string): boolean 
 {
   const VIETATI = /diagnos|patolog|farmac|antinfiammator|ibuprofen|tachipirin|cortison|integrator|terapi[ae]|guarig|è solo un[a]? (contrattura|stiramento)|non è niente|posolog/i;
   const colpi: string[] = [];
-  for (const f of [...fileTesto('src/ui', ['.ts', '.tsx']), ...fileTesto('src/data', ['.ts'])]) {
+  /* v18: anche src/engine e src/db — i testi della revisione, della fine seduta e della scheda di L15 stanno lì. */
+  for (const f of [...fileTesto('src/ui', ['.ts', '.tsx']), ...fileTesto('src/data', ['.ts']), ...fileTesto('src/engine', ['.ts']), ...fileTesto('src/db', ['.ts'])]) {
     const righe = readFileSync(f, 'utf8').split('\n');
     righe.forEach((riga, i) => {
       if (VIETATI.test(riga)) colpi.push(`${f}:${String(i + 1)} ${riga.trim().slice(0, 90)}`);
@@ -1162,7 +1283,7 @@ function gestoreChiama(file: string, inizio: string, chiamata: string): boolean 
   }
   registra('5', 'Nessuna diagnosi o indicazione su farmaci nei testi dell’app',
     colpi.length === 0 ? 'PASS' : 'FALLITO',
-    colpi.length === 0 ? 'nessuna occorrenza in src/ui e src/data' : colpi.join(' | '));
+    colpi.length === 0 ? 'nessuna occorrenza in src/ui, src/data, src/engine e src/db' : colpi.join(' | '));
 }
 
 /* ====================================================================== */

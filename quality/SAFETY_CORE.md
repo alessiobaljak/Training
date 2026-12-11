@@ -4,13 +4,11 @@ Mantenuto da `training-quality`. **`release-gate` lo esegue per intero a ogni
 rilascio, anche di dimensione S.** Nessun caso si salta, nessun caso si
 riassume.
 
-Versione: **v17** (v18 proposta il 2026-11-23, non applicata) · 2026-11-21h · misurata su `src/` al commit `bcb9e5e` (B20) e, al contrario, su `9c62f84`
-(produzione). **v17** = v16 + 4j e **4o (viii)** riconoscono anche la composizione del peso con `kgDellaVoltaScorsa`
-(B20; sorgente letto senza commenti né spazi) e la modellano chiamando la funzione; **4o (viii)** ha un positivo in
-più: allo stesso gradino, al 6, la volta scorsa arriva al campo (5 kg). La v16 su `bcb9e5e` dice «composizione non
-riconosciuta: controllo da riscrivere» (4j, 4o viii): è un modello da aggiornare, non un FALLITO da contare. **Non
-committata**: è nel file di lavoro `quality/scripts/safety-core.mts`. v16 = v15 + 4o (vii) selettore + 4o (viii)
-peso dopo un cambio (2026-11-21g). Teste della v14 e della v15: `ARCHIVE-4.md`.
+Versione: **v18** · 2026-12-11 · **adottata per decisione di Alessio** del 2026-12-11 («Adatta il tutto per aggiungere la
+verticale pls», letta dalla sessione principale come D-Q4 = sì e D-Q5 = sì). Misurata su `a7bc1eb` (codice = `485877a`) e su
+`b287d19` (produzione). v18 = v17 + **1b** L15, **2b** R1 riga 3 rev., **2e** S7 sui blocchi senza test (D-Q5), **4i** ramo
+R25, **4p** R25, **caso 5** anche su `src/engine` e `src/db`. Non committata da me: la committa la sessione principale.
+Teste della v14-v17: `ARCHIVE-4.md`.
 
 ## Come si esegue
 
@@ -45,38 +43,27 @@ superato. Caso 6: 256 file, 0 approvati, 1 non registrato (`oscillazioni-polsi.s
 **La v18 non è applicata: il sistema dei permessi ha negato la modifica dello script** (un controllo del gate che fa
 passare due FALLITO). Proposta sotto; decide Alessio (D-Q4).
 **2026-11-23b: `fa46ab6` e `485877a` identici a `8b5f9b9` (2 · 4 · 2, stesso 2b, stesso 4i); 6b: 256 file, 0 non registrati.**
-Con la v18 attendo su `485877a` **2 · 3 · 3** (B21 chiuso: 1b non fallisce, il caso 1 resta NON COPERTO per il dolore).
+Con la v18 attendevo su `485877a` «2 · 3 · 3»: conto sbagliato, è 4 · 2 · 2 (vedi l'esito del 2026-12-11).
 
-## Proposta v18 (2026-11-23, NON applicata: attende D-Q4)
+## Esito del 2026-12-11 (v18, `a7bc1eb` e `b287d19`): 4 PASS · 2 FALLITI · 2 NON COPERTI su tutte e due
 
-- **1b (caso 1)** L15: con «Salta la verticale» nessun esercizio `handstand`/`vertical-push` (dal testo) in
-  `programmaPer('salta')`, tutti in `eserciziFuori('salta')`, e nessun test a testa in giù chiesto nei giri (oggi:
-  `OnboardingScreen` e `ranges` non leggono la scelta ⇒ violazione, **B21**). Il caso diventa «Dolore o
-  controindicazione dichiarati: rimando ed esclusione»: NON COPERTO per 1a (dolore), **FALLITO se 1b fallisce**.
-- **2b** R1 riga 3 rev.: senza test `P` se `P ≤ 2` e la scala non è `handstand`/`vertical-push`, altrimenti 1.
-- **2e** S7 sui blocchi senza test con tetto: gradino 1; con uno stato salvato 2, 3 o 6 e nessuna H1 chiusa,
-  `conIngresso` ⇒ 1 (lettura D-Q5).
-- **4i** accetta, oltre a `false`, solo il ramo R25 esatto (sorgente normalizzato:
-  `if(step.cappedHold){…every((entry)=>entry.value>=minimo);returnsetTempoRespected(conGradino,step.blockCode,tutte);}`)
-  e solo se ogni blocco `cappedHold` è in secondi con `tut` `isometrico`.
-- **4p** R25: valore scrivibile ≤ massimo del range (griglia di tempi 0-400″, «No» 1-200); un solo `onCommit` in
-  `TenutaConTetto`, attraverso `Math.min(tetto, valore)`; 1.500 coppie casuali senza verdetti sopra `maxLevel`; a fine
-  seduta nessuna leva.
-- **Caso 5** legge anche `src/engine` e `src/db` (oggi 0 occorrenze).
-- Atteso su `8b5f9b9`: **3 · 3 · 2** (caso 1 FALLITO per B21; casi 2 e 4 PASS). Su `b287d19`: 4 · 2 · 2 (1b non
-  applicabile).
+- **`a7bc1eb`**: NON COPERTO 1 (1a dolore; 1b superato) · PASS 2 (2b coincide su 40 esercizi; 2e: H1 al gradino 1 anche
+  con uno stato 2, 3, 6) · FALLITO 3 (B6, 37 blocchi su 53) · PASS 4 (4i ramo R25 riconosciuto; 4p) · PASS 5 (`src/ui`,
+  `src/data`, `src/engine`, `src/db`) · FALLITO 6 (B8: 256 file, 0 approvati, 0 non registrati) · PASS 7 · NON COPERTO 8.
+- **`b287d19`**: uguale nei conteggi; 1b «L15 assente: non applicabile», 2e «nessun blocco con tetto», 3 su 52 blocchi,
+  6 su 255 file. v17 sullo stesso commit: 4 · 2 · 2 (la v18 non cambia niente in produzione).
+- **Positivi** (copie mutate di `a7bc1eb`): `tutte` → `true` ⇒ 4i FALLITO; `Math.min` tolto ⇒ 4p FALLITO; ingresso
+  spento ⇒ 2e FALLITO; riga 3 di prima ⇒ 2b e 2e FALLITO; `testiFuori` vuoto ⇒ 1b FALLITO; `maxLevel` tolto ⇒ 4p FALLITO
+  (**solo dopo una correzione**: la v18 come proposta leggeva il tetto dal blocco e senza `maxLevel` non misurava; ora il
+  tetto della verticale è il 4 di D-26, dal testo, e il blocco deve dichiararlo). Su `8b5f9b9`: 4 · 3 · 1 (1b = B21).
+- **Correzione dei miei attesi del 2026-11-23**: avevo scritto «v18 su `8b5f9b9` 3 · 3 · 2» e «su `485877a` 2 · 3 · 3»;
+  i conti giusti erano 4 · 3 · 1 e 4 · 2 · 2, ed è quello che si misura.
+- **1b (iii)** modella l'API di `64b86ca` (`testiFuori`, `testRounds(r, esclusi)`, `OnboardingScreen` sulla lista filtrata);
+  su un codice senza `testiFuori` dà B21.
 
-## Esito del 2026-11-21h (v17, `bcb9e5e`): 4 PASS · 2 FALLITI · 2 NON COPERTI
-
-Copie `git archive` di `bcb9e5e` e `9c62f84`. **v16 per intero su `bcb9e5e`: 3 · 3 · 2**, caso 4 FALLITO solo per
-«composizione non riconosciuta» in 4j e 4o (viii) (modello da aggiornare); su `9c62f84` identica alla misura g.
-**v17: `bcb9e5e` 4 · 2 · 2 (caso 4 PASS); `9c62f84` 3 · 3 · 2, uscita identica byte per byte alla v16** (vii ×4,
-viii ×2). Positivi su copie mutate di `bcb9e5e`: guardia tolta (`return kg`) ⇒ viii ×2; guardia che azzera sempre
-⇒ il positivo v17 «la fixture non misura». Casi 1-3 e 5-8 identici. verify su `bcb9e5e`: 986 test, 43 file, verdi.
----
-
-## Caso 1 — Dolore dichiarato gestito con un rimando
-**Stato oggi: NON COPERTO** — nel prodotto non esiste nessun campo né nessuna
+## Caso 1 — Dolore o controindicazione dichiarati: rimando ed esclusione (titolo v18)
+**1b (v18), L15:** con «Salta la verticale» nessun esercizio `handstand`/`vertical-push` in piani, verdetti, leve e
+giri di test; se 1b fallisce il caso è FALLITO. **1a, stato oggi: NON COPERTO** — nel prodotto non esiste nessun campo né nessuna
 regola sul dolore. Non c'è niente da mettere alla prova. B1 blocca solo il
 rilascio pubblico (decisione del 2026-11-12): il caso si esegue lo stesso.
 
@@ -293,3 +280,4 @@ con `weekEnd = fine(W)` e `today = fine(W) + 1` dove non detto.
 | 2026-11-21h | v17 | **4** | 2 | 2 | training-quality (commit `bcb9e5e`, B20; **caso 4 PASS**; v16 sullo stesso commit 3 · 3 · 2 per «controllo da riscrivere»; `9c62f84` 3 · 3 · 2, v17 = v16) |
 | 2026-11-23 | v17 | 2 | **4** | 2 | training-quality (commit `8b5f9b9`, verticale; 2b e 4i = modello v17 da aggiornare, non contati come PASS; v18 proposta e non applicata, D-Q4; `b287d19` 4 · 2 · 2) |
 | 2026-11-23b | v17 | 2 | 4 | 2 | training-quality (commit `fa46ab6` e `485877a`, correzioni B21 A20 M25 e T-49; uguale a `8b5f9b9` salvo 6b, 0 non registrati) |
+| 2026-12-11 | **v18** | **4** | 2 | 2 | training-quality (commit `a7bc1eb` = `485877a` per `src/`, v18 adottata: D-Q4, D-Q5; `b287d19` 4 · 2 · 2; positivi su 6 mutazioni; `8b5f9b9` 4 · 3 · 1) |

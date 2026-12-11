@@ -25,6 +25,10 @@ C3 100 · C4 ≥90 · C5 ≥80 · C6 ≥90 · C7 100 · C8 100; GO solo con Bloc
 e Alti = 0 su L. ᵖ = blocca solo il rilascio pubblico (B1-B4, decisione del
 2026-11-12; C2 è fatto solo di loro).
 
+Nucleo del 2026-12-11 (non una misura della griglia): **v18 adottata** (D-Q4, D-Q5 di Alessio). `a7bc1eb` (= `485877a` per `src/`)
+e `b287d19`: **4 · 2 · 2** tutte e due; FALLITI solo 3 (B6) e 6 (B8), NON COPERTI 1 (dolore) e 8 (Firestore). Positivi su 6 mutazioni;
+il tetto di 4p ora viene da D-26 (la v18 come proposta non vedeva un `maxLevel` tolto). Corretti i miei attesi del 2026-11-23.
+
 Misura del 2026-11-23b (`fa46ab6`, `485877a`): **GO per il push di `485877a`** (B21, A20, M25 chiusi; nessun Bloccante o
 Alto introdotto). `30` (nuovo) senza NO; `29` su `fa46ab6` contro `b287d19` senza NO; `01`-`28` contro `8b5f9b9`: differenze solo
 dall'hollow hold (T-49) e dalle figure della verticale. T-49 conforme (testo di §3 di T-49, 31 blocchi, 2.500 + 120 diari); il caso
@@ -180,6 +184,7 @@ Note delle misure fino al 2026-11-09b: `ARCHIVE.md`; dal 2026-11-12 al 2026-11-2
 
 | Metrica | Esito | Script |
 |---|---|---|
+| Nucleo v18 su `a7bc1eb`, `b287d19`, `8b5f9b9` e 6 copie mutate di `a7bc1eb` | 4 · 2 · 2, 4 · 2 · 2, 4 · 3 · 1 (B21); mutazioni: 4i, 4p (×2), 2e, 2b, 1b tutte FALLITO | `safety-core.mts` v18 |
 | Verticale nella S3 (T-42…T-48) dal testo della specifica 2026-11-22, `8b5f9b9` contro `b287d19` | A1-A12, B1-B4, C1-C14, D1, E1-E10, F1-F8 OK; F9 NO (B21); INFO B5 (L49), C10, C11, E11 (L54), F4b | `29-verticale.mts` |
 | Nucleo v17 su `8b5f9b9` e `b287d19`; `01`-`28` sulle due radici | 2 · 4 · 2 (2b, 4i modello) e 4 · 2 · 2; differenze di `01`, `06`, `09`, `10`, `15`-`18` tutte spiegate da H1 (stima 25″, R1 rev., R25), `28` «da riscrivere» | `safety-core.mts` v17, `01`-`28` |
 | B20 con la guardia `kgDellaVoltaScorsa`, `bcb9e5e` contro `9c62f84`: le righe di `27` riprese sui due player, bordi, griglia | 28.12-28.22 OK (12 NO in produzione, i 3 positivi OK); 28.30 OK; 28.31 INFO (domanda b); 28.32-28.35 OK; 28.36-28.37 storico senza gradino: 0 kg con lo stato a 0, lo stato se c'è; **28.38 NO** (L47, nuovo); 28.40-28.41 0 su 8.064 (2.304 in produzione) | `28-b20-peso.mts` |
@@ -189,4 +194,3 @@ Note delle misure fino al 2026-11-09b: `ARCHIVE.md`; dal 2026-11-12 al 2026-11-2
 | T-37, T-38 (R23), T-39 dal testo della specifica 2026-11-21c §2-§4, `9d7b20f` contro `22f3d31` | criteri 37.1-37.9, 23.1-23.9, 9.30-9.38 conformi salvo 23.7 sul `VariantPicker` (L42); 37.6 e 23.8 identici alla produzione; 23.P 0 su 6.772 (3.595); 9.29e 448 casi: 0 diversi, 0 salite (116 in produzione), L44 58 + 30; produzione: 25 righe NO | `26-t37-t38-t39.mts` |
 | Nucleo v15 (2c-Z, 4o v15, 4l d) su `9d7b20f`, `22f3d31`, `85d1dd8`; v14 sugli stessi | v15 4 · 2 · 2, 3 · 3 · 2, 2 · 4 · 2; v14 3 · 3 · 2 su `9d7b20f` e `22f3d31` | `safety-core.mts` v15 |
 | `18` col riferimento R23 (salita a 0 kg), `9d7b20f` e `22f3d31`; `01`, `04`, `13`, `25`, `19` | `18` A 0 differenze (64); B 0; F 1 (L30) su tutti e due; `01`, `04`, `13`, `25` B identici; `19` 15 posizioni | `18-c.mts`, `19-figure.mts` |
-| R9b, R9c completato e B18 dal testo della specifica 2026-11-21 §3, `644bd8c` contro `cc95fac` e `7863e31` | D2 `rigaOtto` = R1 riga 8 riscritta sui 7 esercizi; 9.19-9.25 conformi; 9.29 (1.200 storie, 4.792 ritest, 1.044 «Archivia», 555 migrazioni): B1-B4 0 (su `7863e31` B3 654, B4 149; su `cc95fac` B3 586); R7 dopo «Applica» a 14 giorni, R13 non conta la discesa; 0 `inherent` con scala | `25-r9b-r9c-b18.mts` |

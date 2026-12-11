@@ -251,3 +251,16 @@ Voci chiuse spostate da RESULTS.md il 2026-11-23b:
 | B18 | Bloccante | `scendi-di-livello` teneva la zavorra sotto l'ultimo gradino (S5) | 2026-11-21e (`7b28b13`, non ancora rilasciato) | nucleo v14 4o (6 → 5 a 0 kg col testo; 0 kg senza testo; R9b 9.20); `18` 146 discese con zavorra, tutte a 0 kg (0 differenze col riferimento B18; 146 su `4d06a4b`); 0 esercizi `inherent` con scala. Residui L42, L43 |
 | L38 | Basso | Numerazione delle prove di R9c | 2026-11-21e (`cc95fac`) | 9.29 è la proprietà; 9.30 e 9.31 libere per la specifica; prove proprie 9.32-9.36 |
 | 2026-11-20c | `0d85597` (head locale non pushato, incrementale su `e30cdc6` in produzione): rilascio B2 (T-15 R14a/c/e + `lapsed`, T-16 rev. R14d, T-24 D-19 b; `d5f72e2` solo CSS), progressione 4.1, consigli 4.1, limiti 1.4 rev. 11-21 · catalogo 72 · circuito 52 blocchi · griglia v3 | PERSONAS v1, SCENARIOS v1 | 29% (2/7) | 0% (0/4)ᵖ | 33% (1/3) (A19 chiuso; M22, B14) | 71% (5/7); v4 63% | 67% (2/3) | 75% (3/4) | 86% (6/7) | 100% (4/4) (D5 80%) | **6** + 4ᵖ (B14 nuovo, preesistente) | 2 | 13 | 20 | 2 PASS / 4 FALLITI / 2 NON COPERTI (**v10**, caso 4 solo 4h) | `quality/reports/2026-11-20-quality-0d85597.md` |
+
+## Da SAFETY_CORE.md (spostato il 2026-12-11)
+
+## Esito del 2026-11-21h (v17, `bcb9e5e`): 4 PASS · 2 FALLITI · 2 NON COPERTI
+
+Copie `git archive` di `bcb9e5e` e `9c62f84`. **v16 per intero su `bcb9e5e`: 3 · 3 · 2**, caso 4 FALLITO solo per
+«composizione non riconosciuta» in 4j e 4o (viii) (modello da aggiornare); su `9c62f84` identica alla misura g.
+**v17: `bcb9e5e` 4 · 2 · 2 (caso 4 PASS); `9c62f84` 3 · 3 · 2, uscita identica byte per byte alla v16** (vii ×4,
+viii ×2). Positivi su copie mutate di `bcb9e5e`: guardia tolta (`return kg`) ⇒ viii ×2; guardia che azzera sempre
+⇒ il positivo v17 «la fixture non misura». Casi 1-3 e 5-8 identici. verify su `bcb9e5e`: 986 test, 43 file, verdi.
+---
+Ricalcoli spostati da RESULTS.md il 2026-12-11:
+| R9b, R9c completato e B18 dal testo della specifica 2026-11-21 §3, `644bd8c` contro `cc95fac` e `7863e31` | D2 `rigaOtto` = R1 riga 8 riscritta sui 7 esercizi; 9.19-9.25 conformi; 9.29 (1.200 storie, 4.792 ritest, 1.044 «Archivia», 555 migrazioni): B1-B4 0 (su `7863e31` B3 654, B4 149; su `cc95fac` B3 586); R7 dopo «Applica» a 14 giorni, R13 non conta la discesa; 0 `inherent` con scala | `25-r9b-r9c-b18.mts` |
