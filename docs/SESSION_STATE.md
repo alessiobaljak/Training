@@ -1,8 +1,10 @@
 # Dove siamo
 
-Aggiornato: 2026-11-23 · branch `claude/calisthenics-pwa-offline-kor52w`
+Aggiornato: 2026-12-11 · branch `claude/calisthenics-pwa-offline-kor52w`
 
 ## Compito in corso
+**2026-12-11.** Alessio: «Adatta il tutto per aggiungere la verticale pls» ⇒ D-Q4 sì (nucleo di sicurezza v18), D-Q5 sì (lettura di S7 sui blocchi senza test, caso 2e). training-quality applica la v18; poi il nucleo si riesegue nel gate e, con GO, si fa il push di 485877a e dei documenti. Il gate L su f3e7913 aveva dato NO-GO solo per il nucleo v17 (2b, 4i), senza regressioni. Dopo il push: T-50…T-53 (`training/reports/2026-11-23-training-verticale-seguito.md`).
+
 **2026-11-23, verticale nella Seduta 3 (T-42…T-48).**
 - D-24 a, D-25 sì, D-26 sì (Alessio). Commit `8b5f9b9`: verify (1021), smoke e offline verdi. Un push solo, dopo training-quality e gate L. T-49 (hollow hold → knee raise) resta per un rilascio dopo.
 - Scostamenti dichiarati a training-quality: scelta L15 nelle impostazioni (non nel registro delle leve), scheda all'apertura della Seduta 3, «Salta» toglie anche i polsi.
