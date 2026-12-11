@@ -1,5 +1,5 @@
 # release-gate INDEX
-Ultimo rilascio: 2026-11-23, f3e7913 (L, verticale). Prod b287d19. Esito: NO-GO formale (nucleo v17 2/4/2: 2b e 4i nuovi, D-Q4 aperta); regressioni nessuna: verify 1030, smoke 8m05, offline 35 s verdi. Rapporto reports/2026-11-23-verticale-f3e7913.md. Persone fittizie, UAT, rollback NON eseguiti.
+Ultimo rilascio: 2026-12-11, b0835a8 (L, verticale; src = f3e7913). Prod b287d19. Esito: GO (nucleo v18 4/2/2 come prod: FALLITI 3, 6; NON COPERTI 1, 8); verify 1030, build verdi; smoke 8m05 e offline 35 s di f3e7913 riusati. Rapporto reports/2026-11-23-verticale-f3e7913.md (sezione 2026-12-11). Persone fittizie, UAT, rollback NON eseguiti.
 Precedente: 2026-11-22, b287d19 (S): GO per regressioni; nucleo v17 4/2/2.
 - 2026-11-21e: L42/B20 in browser, persone fittizie, UAT, rollback Vercel NON eseguiti.
 - 2026-11-21d: persone fittizie, UAT, rollback Vercel (solo per lettura) NON eseguiti. Aperti L42, L44, L45.
